@@ -29,10 +29,12 @@ class SupportingEvidenceController extends Controller
             403
         );
         abort_unless(
-            in_array($report->status, ['draft', 'changes_requested'], true),
+            in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true),
             403
         );
-        $this->assertWithinSchedule($report->output_id, $report->reporting_period_id, $report->status === 'changes_requested');
+        $isRevision = $report->status === 'changes_requested'
+            || ($report->status === 'internal_review' && $report->submissions()->exists());
+        $this->assertWithinSchedule($report->output_id, $report->reporting_period_id, $isRevision);
 
         $data = $request->validate([
             'evidence' => ['required', 'file', 'mimes:pdf,docx,xlsx,zip,jpg,jpeg,png', 'max:25600'],
@@ -69,7 +71,8 @@ class SupportingEvidenceController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            $isRevision = $existing?->status === 'changes_requested';
+            $isRevision = $existing?->status === 'changes_requested'
+                || ($existing?->status === 'internal_review' && $existing->submissions()->exists());
             $schedule = $this->assertWithinSchedule($output->id, $period->id, $isRevision);
 
             if ($existing) {
@@ -200,7 +203,7 @@ class SupportingEvidenceController extends Controller
             403
         );
         abort_unless(
-            in_array($evidence->report->status, ['draft', 'changes_requested'], true)
+            in_array($evidence->report->status, ['draft', 'internal_review', 'changes_requested'], true)
                 && $evidence->submission_id === null
                 && ($evidence->uploaded_by === auth()->id() || auth()->user()->isAdmin()),
             403

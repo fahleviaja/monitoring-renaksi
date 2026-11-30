@@ -49,9 +49,14 @@ class AuditLogPresenter
         foreach ($events as $event) {
             $subject = $this->resolveSubject($event, $subjects, $lookups);
             $actor = $event->user;
-            $actorMeta = $actor
-                ? ($actor->institution?->name ?: $actor->email)
-                : 'Otomatis sistem';
+            if ($actor) {
+                $roleLabel = $actor->isAdmin() ? 'Administrator' : ($actor->isViewer() ? 'Pimpinan' : 'Operator K/L');
+                $actorMeta = $actor->institution?->name
+                    ? $roleLabel.' · '.$actor->institution->name
+                    : $roleLabel.' · '.$actor->email;
+            } else {
+                $actorMeta = 'Otomatis sistem';
+            }
 
             $presented[$event->id] = [
                 'actor_name' => $actor?->name ?? 'Sistem / CLI',
@@ -299,7 +304,7 @@ class AuditLogPresenter
         $after = is_array($event->after) ? $event->after : [];
 
         return match ($event->event) {
-            'user.password_reset', 'user.password_reset_manually', 'user.admin_password_reset' => $this->formatPasswordReset($event->event),
+            'user.password_changed', 'user.password_reset', 'user.password_reset_manually', 'user.admin_password_reset' => $this->formatPasswordReset($event->event),
             'user.operator_credentials_issued' => $this->formatOperatorSync($before, $after, $lookups, 'Kredensial awal akun operator diterbitkan'),
             'user.operator_created_from_responsibility' => $this->formatOperatorSync($before, $after, $lookups, 'Akun operator PJ baru dibuat'),
             'user.operator_login_normalized' => $this->formatOperatorSync($before, $after, $lookups, 'ID login operator diseragamkan'),
@@ -310,7 +315,7 @@ class AuditLogPresenter
             'period.status_changed' => $this->formatPeriodStatus($before, $after),
             'period.output_schedule_changed' => $this->formatOutputSchedule($after),
             'period.bulk_schedule_changed' => $this->formatBulkSchedule($after),
-            'report.draft_saved', 'report.submitted' => $this->formatReportSubmission($before, $after),
+            'report.draft_saved', 'report.internal_review_requested', 'report.submitted' => $this->formatReportSubmission($before, $after),
             'report.approved', 'report.changes_requested' => $this->formatReportReview($before, $after),
             'report.internal_reviewed' => $this->formatInternalReview($after, $lookups),
             'report.official_progress_decided' => $this->formatOfficialProgress($before, $after),
@@ -323,9 +328,10 @@ class AuditLogPresenter
     private function formatPasswordReset(string $eventName): array
     {
         return match ($eventName) {
+            'user.password_changed' => ['Kata sandi akun diperbarui sendiri oleh pengguna.'],
             'user.password_reset_manually' => ['Kata sandi sementara ditetapkan oleh administrator (wajib diganti saat masuk).'],
             'user.admin_password_reset' => ['Kata sandi administrator direset melalui CLI (wajib diganti saat masuk).'],
-            default => ['Kata sandi akun berhasil diperbarui.'],
+            default => ['Kata sandi akun berhasil direset.'],
         };
     }
 

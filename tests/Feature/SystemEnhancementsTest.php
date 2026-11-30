@@ -15,6 +15,7 @@ use App\Models\User;
 use Database\Seeders\PerpresMasterSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -274,6 +275,124 @@ class SystemEnhancementsTest extends TestCase
             ->get(route('admin.audit-logs'))
             ->assertOk()
             ->assertSee('Keterangan: SK Tim Koordinasi Logistik');
+    }
+
+    public function test_password_change_and_reset_log_security_audit_events_and_audit_log_supports_category_and_institution_filters(): void
+    {
+        $admin = $this->makeAdmin();
+        [$output, $institutionA] = $this->makeOutputWithInstitution('Keluaran Audit Keamanan');
+        $institutionB = Institution::create(['name' => 'Instansi Pembanding Audit']);
+        $operator = $this->makeOperator($institutionA, 'audit-sec');
+        $operator->update(['password' => 'Password-Awal-2026', 'must_change_password' => true]);
+
+        $this->actingAs($operator)
+            ->post(route('password.change.update'), [
+                'current_password' => 'Password-Awal-2026',
+                'password' => 'Password-Baru-2026',
+                'password_confirmation' => 'Password-Baru-2026',
+            ])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertDatabaseHas('audit_events', [
+            'user_id' => $operator->id,
+            'event' => 'user.password_changed',
+            'subject_id' => $operator->id,
+        ]);
+
+        auth()->logout();
+        $token = Password::broker()->createToken($operator->fresh());
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $operator->email,
+            'password' => 'Password-Reset-2026',
+            'password_confirmation' => 'Password-Reset-2026',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('audit_events', [
+            'user_id' => $operator->id,
+            'event' => 'user.password_reset',
+            'subject_id' => $operator->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.audit-logs', [
+                'category' => 'Keamanan',
+                'institution' => $institutionA->id,
+            ]))
+            ->assertOk()
+            ->assertSee('Kata sandi akun diubah')
+            ->assertSee('Kata sandi akun direset')
+            ->assertSee('Operator K/L · '.$institutionA->name);
+
+        $this->actingAs($admin)
+            ->get(route('admin.audit-logs', [
+                'category' => 'Keamanan',
+                'institution' => $institutionB->id,
+            ]))
+            ->assertOk()
+            ->assertSee('Total 0 entri')
+            ->assertDontSee('Kata sandi akun diperbarui sendiri oleh pengguna.');
+    }
+
+    public function test_operator_can_submit_for_internal_review_before_final_submission_and_multi_pj_warning_displays_for_admin(): void
+    {
+        Storage::fake('local');
+        [$output, $pjPrimary] = $this->makeOutputWithInstitution('Keluaran Lintas PJ Flowchart');
+        $pjSecondary = Institution::create(['name' => 'Kementerian Lain PJ']);
+        $relatedInstitution = Institution::create(['name' => 'Instansi Terkait Flowchart']);
+        $output->institutions()->attach($pjSecondary->id, ['role' => 'responsible']);
+        $output->institutions()->attach($relatedInstitution->id, ['role' => 'related']);
+
+        $admin = $this->makeAdmin();
+        $operatorPrimary = $this->makeOperator($pjPrimary, 'pj-primary');
+        $operatorRelated = $this->makeOperator($relatedInstitution, 'terkait-review');
+        $period = $this->makePeriod($admin, 7);
+        $this->makeSchedule($output, $period);
+
+        $this->actingAs($operatorPrimary)->post(route('outputs.reports.store', $output), [
+            'reporting_period_id' => $period->id,
+            'progress_percentage' => 45,
+            'execution_status' => 'Dalam Proses',
+            'achievement_summary' => 'Siap direview internal bersama instansi terkait.',
+            'action' => 'internal_review',
+            'evidence' => UploadedFile::fake()->create('draf-internal.pdf', 50, 'application/pdf'),
+        ])->assertRedirect();
+
+        $report = $output->reports()->where('institution_id', $pjPrimary->id)->firstOrFail();
+        $this->assertSame('internal_review', $report->status);
+        $this->assertDatabaseHas('audit_events', [
+            'event' => 'report.internal_review_requested',
+            'subject_id' => $report->id,
+        ]);
+
+        $this->actingAs($operatorRelated)
+            ->get(route('outputs.show', $output))
+            ->assertOk()
+            ->assertSee('Menunggu Review Internal');
+
+        $this->actingAs($operatorRelated)->post(route('reports.internal-review', $report), [
+            'decision' => 'reviewed',
+            'review_note' => 'Substansi konsisten, siap diajukan ke Admin Kemenko.',
+        ])->assertRedirect();
+
+        $this->actingAs($operatorPrimary)->post(route('outputs.reports.store', $output), [
+            'reporting_period_id' => $period->id,
+            'progress_percentage' => 50,
+            'execution_status' => 'Dalam Proses',
+            'achievement_summary' => 'Final setelah review internal.',
+            'action' => 'submit',
+        ])->assertRedirect();
+
+        $this->assertSame('submitted', $report->fresh()->status);
+
+        $this->actingAs($admin)->post(route('reports.review', [$report, 'approve']))
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->get(route('outputs.show', $output))
+            ->assertOk()
+            ->assertSee('Masih ada 1 Penanggung Jawab lain yang kontribusinya belum disetujui pada periode ini')
+            ->assertSee($pjSecondary->name);
     }
 
     private function makeOutputWithInstitution(string $name): array

@@ -141,6 +141,7 @@
                 </div>
                 <div class="row">
                     <button class="btn btn-secondary" type="submit" name="action" value="draft">Simpan Draf</button>
+                    <button class="btn btn-outline" type="submit" name="action" value="internal_review">Ajukan ke Review Internal</button>
                     <button class="btn btn-primary" type="submit" name="action" value="submit">Tetapkan final & ajukan ke Admin Kemenko</button>
                 </div>
             </form>
@@ -205,7 +206,7 @@
             @php($hasEvidence = $reports->contains(fn($report) => $report->evidence->isNotEmpty()))
             @if(!$hasEvidence)<p class="muted">Belum ada bukti dukung yang diunggah.</p>@endif
             @foreach($reports as $report)
-                @if(auth()->user()->isAdmin() && in_array($report->status, ['draft', 'changes_requested'], true))
+                @if(auth()->user()->isAdmin() && in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true))
                     <form method="POST" enctype="multipart/form-data" action="{{ route('reports.evidence.store', $report) }}#tab-bukti" class="stack" style="padding:12px;background:#F8FAFC;border:1px solid var(--border);border-radius:10px">
                         @csrf
                         <input type="hidden" name="_tab" value="tab-bukti">
@@ -230,7 +231,7 @@
                             @endif
                             <div class="muted small" style="margin-top:2px">{{ $report->reportingPeriod->name }} {{ $report->reportingPeriod->year }} · {{ $report->institution?->name ?? 'PJ lama belum teridentifikasi' }} · {{ $evidence->uploader->name }} · {{ number_format($evidence->size_bytes / 1048576, 2) }} MB</div>
                         </div>
-                        @if(in_array($report->status, ['draft', 'changes_requested'], true) && $evidence->submission_id === null && ($evidence->uploaded_by === auth()->id() || auth()->user()->isAdmin()))
+                        @if(in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true) && $evidence->submission_id === null && ($evidence->uploaded_by === auth()->id() || auth()->user()->isAdmin()))
                             <form method="POST" action="{{ route('evidence.destroy', $evidence) }}#tab-bukti" onsubmit="return confirm('Hapus bukti pada draf ini?')">@csrf @method('DELETE')<input type="hidden" name="_tab" value="tab-bukti"><button class="btn btn-danger btn-sm">Hapus</button></form>
                         @endif
                     </div>
@@ -250,16 +251,17 @@
                         'submitted' => 'Diajukan ke Admin Kemenko',
                         'approved' => 'Disetujui',
                         'changes_requested' => 'Perlu Revisi',
+                        'internal_review' => 'Menunggu Review Internal',
                         'draft' => 'Draf',
                         default => $report->status,
                     })
                     <div class="row spread">
                         <strong>{{ $report->reportingPeriod->name }} {{ $report->reportingPeriod->year }} · {{ $report->institution?->name ?? 'PJ lama belum teridentifikasi' }}</strong>
-                        <span class="badge {{ $report->status === 'approved' ? 'badge-success' : ($report->status === 'submitted' ? 'badge-info' : ($report->status === 'changes_requested' ? 'badge-warning' : 'badge-neutral')) }}">Status laporan: {{ $reportStatusLabel }}</span>
+                        <span class="badge {{ $report->status === 'approved' ? 'badge-success' : (in_array($report->status, ['submitted', 'internal_review'], true) ? 'badge-info' : ($report->status === 'changes_requested' ? 'badge-warning' : 'badge-neutral')) }}">Status laporan: {{ $reportStatusLabel }}</span>
                     </div>
-                    @if(in_array($report->status, ['draft', 'changes_requested'], true))
+                    @if(in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true))
                         <div class="notice small report-draft-summary">
-                            <strong>Draf kontribusi · {{ $report->progress_percentage }}% · {{ $report->execution_status ?? 'Status belum diisi' }}</strong>
+                            <strong>{{ $report->status === 'internal_review' ? 'Menunggu review internal' : 'Draf kontribusi' }} · {{ $report->progress_percentage }}% · {{ $report->execution_status ?? 'Status belum diisi' }}</strong>
                             <p>{{ $report->achievement_summary }}</p>
                             @if($report->obstacles)<p><strong>Hambatan:</strong> {{ $report->obstacles }}</p>@endif
                             @if($report->follow_up)<p><strong>Tindak lanjut:</strong> {{ $report->follow_up }}</p>@endif
@@ -345,7 +347,7 @@
                             @endforeach
                         </div>
                     @endif
-                    @if($report->status === 'draft' || $report->status === 'changes_requested')
+                    @if(in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true))
                         <p class="small"><strong>Revisi ke:</strong> {{ $report->revision_count }} · <strong>Status pelaksanaan terakhir:</strong> {{ $report->execution_status ?? 'Belum diisi' }}</p>
                         @if($report->review_note)<div class="notice notice-warning small">Catatan admin: {{ $report->review_note }}</div>@endif
                     @endif
@@ -358,6 +360,7 @@
                 <p class="muted small">Tinjau seluruh kontribusi PJ yang telah dikirim, lalu tetapkan satu nilai resmi secara manual. Nilai antar-PJ tidak dijumlahkan atau dirata-ratakan.</p>
                 @forelse($officialReviewPeriods as $period)
                     @php($official = $officialProgressByPeriod->get($period->id))
+                    @php($pendingOtherPjs = $pendingOtherPjByPeriod->get($period->id, collect()))
                     <article class="card" style="padding:14px">
                         <div class="row spread">
                             <strong>{{ $period->name }} {{ $period->year }}</strong>
@@ -367,6 +370,11 @@
                                 <span class="badge badge-warning">Belum ditetapkan</span>
                             @endif
                         </div>
+                        @if($pendingOtherPjs->isNotEmpty())
+                            <div class="notice notice-warning small" style="margin-top:8px">
+                                Masih ada {{ $pendingOtherPjs->count() }} Penanggung Jawab lain yang kontribusinya belum disetujui pada periode ini: <strong>{{ $pendingOtherPjs->pluck('name')->implode(', ') }}</strong>. Anda tetap dapat menunggu kontribusi mereka atau menetapkan progres resmi berdasarkan kontribusi yang sudah disetujui.
+                            </div>
+                        @endif
                         @if($official)
                             <p class="small">{{ $official->decision_note }}<br><span class="muted">Ditetapkan {{ $official->decider?->name ?? 'admin sebelumnya' }} pada {{ $official->decided_at?->format('d M Y H:i') ?? 'waktu tidak tercatat' }}</span></p>
                         @endif

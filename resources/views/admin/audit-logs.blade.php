@@ -13,12 +13,28 @@
     <div class="card-body">
         <search>
         <form method="GET" action="{{ route('admin.audit-logs') }}" class="filter-toolbar">
-            <div class="filter-toolbar-grid filter-toolbar-grid-4">
+            <div class="filter-toolbar-grid">
+            <div class="form-group"><label class="form-label" for="audit-category">Kategori Aktivitas</label>
+                <select class="form-control" id="audit-category" name="category">
+                    <option value="">Semua kategori</option>
+                    @foreach($categories as $categoryName)
+                        <option value="{{ $categoryName }}" @selected(request('category') === $categoryName)>{{ $categoryName }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div class="form-group"><label class="form-label" for="audit-event">Jenis Aktivitas</label>
                 <select class="form-control" id="audit-event" name="event">
                     <option value="">Semua aktivitas</option>
                     @foreach($eventTypes as $eventType => $eventLabel)
                         <option value="{{ $eventType }}" @selected(request('event') === $eventType)>{{ $eventLabel }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group"><label class="form-label" for="audit-institution">Instansi</label>
+                <select class="form-control" id="audit-institution" name="institution">
+                    <option value="">Semua instansi</option>
+                    @foreach($institutions as $institution)
+                        <option value="{{ $institution->id }}" @selected((string) request('institution') === (string) $institution->id)>{{ $institution->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -39,7 +55,7 @@
             </div>
             <div class="row">
                 <button class="btn btn-primary" type="submit">Filter</button>
-                @if(request()->hasAny(['event', 'user_id', 'date_from', 'date_to']))
+                @if(request()->hasAny(['category', 'event', 'institution', 'user_id', 'date_from', 'date_to']))
                     <a class="btn btn-secondary" href="{{ route('admin.audit-logs') }}">Reset</a>
                 @endif
             </div>

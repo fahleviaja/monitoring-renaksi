@@ -19,10 +19,32 @@ class AuditEvent extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function categoryEvents(): array
+    {
+        return [
+            'Pelaporan' => ['report.draft_saved', 'report.internal_review_requested', 'report.submitted'],
+            'Dokumen' => ['evidence.uploaded', 'evidence.deleted'],
+            'Review' => ['report.internal_reviewed', 'output.discussion_posted', 'output.discussion_deleted'],
+            'Persetujuan' => ['report.approved', 'report.changes_requested', 'report.official_progress_decided'],
+            'Administrasi' => [
+                'period.created', 'period.updated', 'period.deleted', 'period.status_changed',
+                'period.output_schedule_changed', 'period.bulk_schedule_changed',
+                'user.created', 'user.status_changed', 'user.operator_accounts_synced',
+                'user.operator_credentials_issued', 'user.operator_created_from_responsibility',
+                'user.operator_login_normalized', 'user.operator_account_checked',
+            ],
+            'Keamanan' => ['user.password_changed', 'user.password_reset', 'user.password_reset_manually', 'user.admin_password_reset'],
+        ];
+    }
+
     public function getEventLabelAttribute(): string
     {
         return match ($this->event) {
             'report.draft_saved' => 'Draf laporan disimpan',
+            'report.internal_review_requested' => 'Diajukan ke review internal',
             'report.submitted' => 'Laporan diajukan ke Admin',
             'report.approved' => 'Laporan disetujui Admin',
             'report.changes_requested' => 'Laporan perlu revisi',
@@ -40,6 +62,7 @@ class AuditEvent extends Model
             'period.bulk_schedule_changed' => 'Deadline Keluaran diatur massal',
             'user.created' => 'Akun pengguna dibuat',
             'user.status_changed' => 'Status akun diubah',
+            'user.password_changed' => 'Kata sandi akun diubah',
             'user.password_reset' => 'Kata sandi akun direset',
             'user.password_reset_manually' => 'Password sementara ditetapkan',
             'user.admin_password_reset' => 'Password admin direset',

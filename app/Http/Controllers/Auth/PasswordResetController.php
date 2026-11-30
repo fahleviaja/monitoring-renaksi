@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditEvent;
+use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Contracts\Auth\PasswordBroker as PasswordBrokerStatus;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +56,7 @@ class PasswordResetController extends Controller
         ]);
 
         $status = Password::reset($data, function ($user) use ($data): void {
+            $beforeMustChange = (bool) $user->must_change_password;
             $user->forceFill([
                 'password' => $data['password'],
                 'remember_token' => Str::random(60),
@@ -61,6 +64,15 @@ class PasswordResetController extends Controller
                 'credentials_ready' => true,
                 'initial_credentials_issued' => true,
             ])->save();
+
+            AuditEvent::create([
+                'user_id' => $user->id,
+                'event' => 'user.password_reset',
+                'subject_type' => User::class,
+                'subject_id' => $user->id,
+                'before' => ['must_change_password' => $beforeMustChange],
+                'after' => ['must_change_password' => false],
+            ]);
 
             event(new PasswordReset($user));
         });

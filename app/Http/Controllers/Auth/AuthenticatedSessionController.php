@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditEvent;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -61,10 +64,23 @@ class AuthenticatedSessionController extends Controller
             'password' => ['required', 'confirmed', Password::min(12)],
         ]);
 
-        $request->user()->update([
-            'password' => $data['password'],
-            'must_change_password' => false,
-        ]);
+        $user = $request->user();
+        $beforeMustChange = (bool) $user->must_change_password;
+        DB::transaction(function () use ($user, $data, $beforeMustChange): void {
+            $user->update([
+                'password' => $data['password'],
+                'must_change_password' => false,
+            ]);
+
+            AuditEvent::create([
+                'user_id' => $user->id,
+                'event' => 'user.password_changed',
+                'subject_type' => User::class,
+                'subject_id' => $user->id,
+                'before' => ['must_change_password' => $beforeMustChange],
+                'after' => ['must_change_password' => false],
+            ]);
+        });
         $request->session()->regenerate();
 
         return redirect()->route('dashboard')->with('status', 'Kata sandi berhasil diganti.');

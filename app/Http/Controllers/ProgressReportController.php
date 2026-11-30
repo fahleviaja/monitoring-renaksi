@@ -31,7 +31,7 @@ class ProgressReportController extends Controller
             'achievement_summary' => ['required', 'string', 'max:10000'],
             'obstacles' => ['nullable', 'string', 'max:10000'],
             'follow_up' => ['nullable', 'string', 'max:10000'],
-            'action' => ['required', 'in:draft,submit'],
+            'action' => ['required', 'in:draft,internal_review,submit'],
             'evidence' => ['nullable', 'file', 'mimes:pdf,docx,xlsx,zip,jpg,jpeg,png', 'max:25600'],
             'evidence_description' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -62,7 +62,8 @@ class ProgressReportController extends Controller
                     ->lockForUpdate()
                     ->first();
 
-                $isRevision = $report?->status === 'changes_requested';
+                $isRevision = $report?->status === 'changes_requested'
+                    || ($report?->status === 'internal_review' && $report->submissions()->exists());
                 $deadline = $isRevision ? $schedule->revision_deadline_at : $schedule->due_at;
                 abort_unless($deadline && now()->lte($deadline), 403, 'Batas waktu pelaporan atau revisi telah lewat.');
                 abort_if($report && in_array($report->status, ['submitted', 'approved'], true), 409,
@@ -94,7 +95,11 @@ class ProgressReportController extends Controller
                     'achievement_summary' => $data['achievement_summary'] ?? null,
                     'obstacles' => $data['obstacles'] ?? null,
                     'follow_up' => $data['follow_up'] ?? null,
-                    'status' => $data['action'] === 'submit' ? 'submitted' : ($isRevision ? 'changes_requested' : 'draft'),
+                    'status' => match ($data['action']) {
+                        'submit' => 'submitted',
+                        'internal_review' => 'internal_review',
+                        default => $isRevision ? 'changes_requested' : 'draft',
+                    },
                 ]);
                 $report->save();
 
@@ -155,7 +160,11 @@ class ProgressReportController extends Controller
 
                 AuditEvent::create([
                     'user_id' => auth()->id(),
-                    'event' => $data['action'] === 'submit' ? 'report.submitted' : 'report.draft_saved',
+                    'event' => match ($data['action']) {
+                        'submit' => 'report.submitted',
+                        'internal_review' => 'report.internal_review_requested',
+                        default => 'report.draft_saved',
+                    },
                     'subject_type' => ProgressReport::class,
                     'subject_id' => $report->id,
                     'before' => $before,
@@ -178,9 +187,11 @@ class ProgressReportController extends Controller
         }
 
         return back()
-            ->with('status', $data['action'] === 'submit'
-                ? 'Laporan dikirim untuk ditinjau.'
-                : 'Draf laporan tersimpan.')
+            ->with('status', match ($data['action']) {
+                'submit' => 'Laporan dikirim untuk ditinjau.',
+                'internal_review' => 'Kontribusi diajukan ke review internal bersama Instansi Terkait.',
+                default => 'Draf laporan tersimpan.',
+            })
             ->with('active_tab', 'tab-update');
     }
 

@@ -83,7 +83,9 @@ class OutputController extends Controller
 
                     $report = $reports->first(fn ($candidate): bool => (int) $candidate->reporting_period_id === (int) $schedule->reporting_period_id
                         && (int) $candidate->institution_id === (int) $institutionId);
-                    $deadline = $report?->status === 'changes_requested'
+                    $isRevision = $report?->status === 'changes_requested'
+                        || ($report?->status === 'internal_review' && $report->submissions->isNotEmpty());
+                    $deadline = $isRevision
                         ? $schedule->revision_deadline_at
                         : $schedule->due_at;
 
@@ -92,8 +94,8 @@ class OutputController extends Controller
                     }
 
                     return ! $report
-                        || in_array($report->status, ['draft', 'changes_requested'], true)
-                        && ($report->status !== 'changes_requested' || $report->revision_count < $schedule->max_revisions);
+                        || in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true)
+                        && (! $isRevision || $report->revision_count < $schedule->max_revisions);
                 })
                 ->keyBy('reporting_period_id')
             : collect();
@@ -102,13 +104,14 @@ class OutputController extends Controller
             ->values();
         $draft = $canSubmitReport
             ? $reports->first(fn ($report): bool => (int) $report->institution_id === (int) $institutionId
-                && in_array($report->status, ['draft', 'changes_requested'], true)
+                && in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true)
                 && $periods->contains(fn ($period): bool => (int) $period->id === (int) $report->reporting_period_id))
             : null;
         $draft?->load('evidence');
         $changeRequest = $canSubmitReport
             ? $reports->first(fn ($report): bool => (int) $report->institution_id === (int) $institutionId
-                && $report->status === 'changes_requested')
+                && ($report->status === 'changes_requested'
+                    || ($report->status === 'internal_review' && filled($report->review_note) && $report->submissions->isNotEmpty())))
             : null;
         $approvedReportsByPeriod = $reports->where('status', 'approved')->groupBy('reporting_period_id');
         $reviewablePeriodIds = [];
@@ -126,6 +129,24 @@ class OutputController extends Controller
         $officialReviewPeriods = auth()->user()->isAdmin()
             ? ReportingPeriod::query()->whereIn('id', $reviewablePeriodIds)->orderBy('year')->orderBy('month')->get()
             : collect();
+        $pendingOtherPjByPeriod = collect();
+        if (auth()->user()->isAdmin() && $officialReviewPeriods->isNotEmpty()) {
+            $responsibleInstitutions = $output->institutions->where('pivot.role', 'responsible')->values();
+            foreach ($officialReviewPeriods as $period) {
+                $approvedInstitutionIds = $reports
+                    ->where('reporting_period_id', $period->id)
+                    ->where('status', 'approved')
+                    ->pluck('institution_id')
+                    ->map(fn ($id): int => (int) $id)
+                    ->all();
+                $missingInstitutions = $responsibleInstitutions
+                    ->filter(fn ($institution): bool => ! in_array((int) $institution->id, $approvedInstitutionIds, true))
+                    ->values();
+                if ($missingInstitutions->isNotEmpty()) {
+                    $pendingOtherPjByPeriod->put($period->id, $missingInstitutions);
+                }
+            }
+        }
 
         return view('outputs.show', [
             'output' => $output,
@@ -139,6 +160,7 @@ class OutputController extends Controller
             'officialProgressByPeriod' => $officialProgressByPeriod,
             'approvedReportsByPeriod' => $approvedReportsByPeriod,
             'officialReviewPeriods' => $officialReviewPeriods,
+            'pendingOtherPjByPeriod' => $pendingOtherPjByPeriod,
             'canSubmitReport' => $canSubmitReport,
         ]);
     }
