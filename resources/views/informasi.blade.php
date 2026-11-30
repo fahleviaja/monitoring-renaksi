@@ -21,10 +21,10 @@
                 <p class="hero-sub">Administrator Kemenko perlu membuka periode bulanan dan mengatur deadline Keluaran sebelum pelaporan dimulai.</p>
             @endif
         </div>
-        <div class="row">
-            <a class="btn btn-sm" style="background:#fff;color:#0F2942;border-color:#fff" href="{{ route('monev') }}">Buka Monev</a>
+        <div class="row" style="flex-shrink:0">
+            <a class="btn btn-sm hero-btn-primary" href="{{ route('monev') }}">Buka Monev</a>
             @if(auth()->user()->isAdmin())
-                <a class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,.5)" href="{{ route('admin.periods') }}">Kelola Periode</a>
+                <a class="btn btn-sm hero-btn-ghost" href="{{ route('admin.periods') }}">Kelola Periode</a>
             @endif
         </div>
     </div>
@@ -36,12 +36,12 @@
         <div class="card-body stack">
             <p><strong>Peraturan Presiden Nomor 41 Tahun 2026 tentang Penguatan Logistik Nasional</strong></p>
             <p class="muted">Struktur hierarki, target waktu penyelesaian, serta relasi Penanggung Jawab dan Instansi Terkait bersumber langsung dari Lampiran Perpres beserta nomor halaman sumbernya.</p>
-            <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px">
-                <div class="notice tabular-nums"><strong style="font-size:18px;display:block">{{ $masterSummary['strategies'] }}</strong><span class="small">Strategi</span></div>
-                <div class="notice tabular-nums"><strong style="font-size:18px;display:block">{{ $masterSummary['programs'] }}</strong><span class="small">Program</span></div>
-                <div class="notice tabular-nums"><strong style="font-size:18px;display:block">{{ $masterSummary['activities'] }}</strong><span class="small">Kegiatan</span></div>
-                <div class="notice tabular-nums"><strong style="font-size:18px;display:block">{{ $masterSummary['outputs'] }}</strong><span class="small">Keluaran</span></div>
-                <div class="notice tabular-nums"><strong style="font-size:18px;display:block">{{ $masterSummary['institutions'] }}</strong><span class="small">Instansi</span></div>
+            <div class="info-summary-grid">
+                <div class="info-stat-tile tabular-nums"><strong>{{ $masterSummary['strategies'] }}</strong><span>Strategi</span></div>
+                <div class="info-stat-tile tabular-nums"><strong>{{ $masterSummary['programs'] }}</strong><span>Program</span></div>
+                <div class="info-stat-tile tabular-nums"><strong>{{ $masterSummary['activities'] }}</strong><span>Kegiatan</span></div>
+                <div class="info-stat-tile tabular-nums"><strong>{{ $masterSummary['outputs'] }}</strong><span>Keluaran</span></div>
+                <div class="info-stat-tile tabular-nums"><strong>{{ $masterSummary['institutions'] }}</strong><span>Instansi</span></div>
             </div>
             @if($hasPerpresPdf)
                 <div><a class="btn btn-primary btn-sm" href="{{ route('informasi.perpres-pdf') }}" target="_blank" rel="noopener">Buka Dokumen Perpres 41/2026 (PDF)</a></div>

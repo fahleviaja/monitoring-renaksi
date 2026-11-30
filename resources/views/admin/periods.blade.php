@@ -46,7 +46,7 @@
     <form method="POST" action="{{ route('admin.periods.bulk-schedule', $selectedPeriod) }}" class="notice stack" style="color:var(--text-primary)">
         @csrf
         <strong>Terapkan Deadline Massal</strong>
-        <div class="form-grid">
+        <div class="form-grid form-grid-2">
             <label class="form-group"><span class="form-label">Deadline laporan awal</span><input class="form-control" type="datetime-local" name="due_at" required></label>
             <label class="form-group"><span class="form-label">Maks. revisi</span><input class="form-control" type="number" name="max_revisions" min="0" max="20" value="1" required></label>
             <label class="form-group"><span class="form-label">Deadline revisi</span><input class="form-control" type="datetime-local" name="revision_deadline_at"></label>

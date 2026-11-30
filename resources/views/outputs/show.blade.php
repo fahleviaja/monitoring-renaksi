@@ -71,7 +71,7 @@
                 </div>
             </div>
             <div class="notice notice-warning small">Laporan progres resmi hanya dikirim oleh Penanggung Jawab. Instansi Terkait tidak memberikan hak input progres, namun dapat mengikuti perkembangan, berdiskusi, dan mengunggah dokumen pendukung.</div>
-            <div class="muted small">Sumber: halaman PDF {{ $output->source_page }}. {{ $output->institution_source_text }}</div>
+            <div class="muted small" style="border-top:1px solid var(--border);padding-top:12px;line-height:1.55">Sumber: halaman PDF {{ $output->source_page }}. {{ $output->institution_source_text }}</div>
         </div>
     </section>
 </section>
@@ -124,7 +124,7 @@
                     <span class="form-hint">Status pelaksanaan berbeda dari status pemeriksaan laporan.</span>
                 </div>
                 <div class="form-group"><label class="form-label" for="achievement_summary">Uraian perkembangan</label><textarea class="form-control" id="achievement_summary" name="achievement_summary" rows="4" maxlength="10000" required>{{ old('achievement_summary', $draft?->achievement_summary ?? $changeRequest?->achievement_summary) }}</textarea><span class="form-hint">Wajib diisi pada setiap laporan.</span></div>
-                <div class="form-grid">
+                <div class="form-grid form-grid-2">
                     <div class="form-group"><label class="form-label" for="obstacles">Hambatan</label><textarea class="form-control" id="obstacles" name="obstacles" rows="3">{{ old('obstacles', $draft?->obstacles ?? $changeRequest?->obstacles) }}</textarea></div>
                     <div class="form-group"><label class="form-label" for="follow_up">Tindak lanjut</label><textarea class="form-control" id="follow_up" name="follow_up" rows="3">{{ old('follow_up', $draft?->follow_up ?? $changeRequest?->follow_up) }}</textarea></div>
                 </div>

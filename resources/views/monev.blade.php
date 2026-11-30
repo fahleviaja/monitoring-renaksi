@@ -21,7 +21,7 @@
         <search>
             <form method="GET" action="{{ route('monev') }}" class="filter-toolbar">
                 <div class="filter-toolbar-grid">
-                    <div class="form-group">
+                    <div class="form-group filter-span-2">
                         <label class="form-label" for="monev-q">Kata kunci</label>
                         <input class="form-control" id="monev-q" name="q" value="{{ request('q') }}" placeholder="Cari strategi, program, keluaran...">
                     </div>
@@ -81,9 +81,9 @@
     @php($strategyOutputCount = collect($strategyNode['programs'])->sum(fn($p) => collect($p['targets'])->sum(fn($t) => collect($t['activities'])->sum(fn($a) => count($a['outputs'])))))
     <section class="card">
         <div class="card-header">
-            <div class="row spread" style="width:100%">
-                <div class="row"><span class="badge badge-primary">Strategi {{ $strategy->official_number }}</span><strong style="font-size:15px">{{ $strategy->name }}</strong></div>
-                <span class="badge badge-neutral tabular-nums">{{ $strategyOutputCount }} keluaran</span>
+            <div class="monev-strategy-head">
+                <div class="monev-strategy-title"><span class="badge badge-primary" style="flex-shrink:0">Strategi {{ $strategy->official_number }}</span><strong style="font-size:15px">{{ $strategy->name }}</strong></div>
+                <span class="badge badge-neutral tabular-nums" style="flex-shrink:0">{{ $strategyOutputCount }} keluaran</span>
             </div>
         </div>
         <div class="card-body">

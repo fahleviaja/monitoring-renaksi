@@ -13,7 +13,7 @@
     <div class="card-body">
         <search>
         <form method="GET" action="{{ route('admin.audit-logs') }}" class="filter-toolbar">
-            <div class="filter-toolbar-grid">
+            <div class="filter-toolbar-grid filter-toolbar-grid-4">
             <div class="form-group"><label class="form-label" for="audit-event">Jenis Aktivitas</label>
                 <select class="form-control" id="audit-event" name="event">
                     <option value="">Semua aktivitas</option>
@@ -87,7 +87,7 @@
             </tbody>
         </table>
         @if($events->hasPages())
-            <div class="row spread" style="margin-top:14px">
+            <div class="row spread table-pagination-footer">
                 <span class="muted small">Halaman {{ $events->currentPage() }} dari {{ $events->lastPage() }}</span>
                 <div class="row">
                     @if($events->onFirstPage())
