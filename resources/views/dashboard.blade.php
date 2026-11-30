@@ -20,7 +20,7 @@
         <h1 class="dash-hero-title">Penguatan Logistik Nasional</h1>
         <p class="dash-hero-sub">Pemantauan terpusat pelaksanaan Rencana Aksi sesuai Perpres 41 Tahun 2026.</p>
     </div>
-    <img class="dash-hero-art" src="{{ asset('assets/img/hero-kemenko-art.svg') }}" alt="">
+    <img class="dash-hero-art" src="{{ asset('assets/img/hero-kemenko-art.png') }}" alt="">
 </section>
 
 <section class="dash-kpi-row" aria-label="Indikator Utama">

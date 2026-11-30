@@ -1706,12 +1706,12 @@ tbody tr:hover { background: rgba(241,245,249,0.6); }
 .dash-hero-art {
   position: absolute;
   right: 0;
-  top: 0;
   bottom: 0;
-  width: 48%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right center;
+  width: auto;
+  max-width: 54%;
+  height: 94%;
+  object-fit: contain;
+  object-position: right bottom;
   pointer-events: none;
   z-index: 1;
 }
