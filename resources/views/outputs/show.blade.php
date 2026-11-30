@@ -11,52 +11,66 @@
     $related = $output->institutions->where('pivot.role', 'related');
 @endphp
 <div class="page-header">
-    <a class="small" href="{{ route('monev') }}">← Kembali ke Monitoring & Evaluasi</a>
+    <a class="small" href="{{ route('monev') }}">← Kembali ke Monitoring &amp; Evaluasi</a>
     <h1 class="page-title" style="margin-top:8px">{{ $output->name }}</h1>
-    <p class="page-subtitle">
-        Strategi {{ $program->strategy->official_number }} · {{ $program->strategy->name }}
-        @if($program->subStrategy)<br>Sub Strategi · {{ $program->subStrategy->name }}@endif
-        <br>Program · {{ $program->name }}
-        @if($activity->programTarget)<br>Sasaran Program · {{ $activity->programTarget->name }}@endif
-        <br>Kegiatan {{ $activity->official_code }} · {{ $activity->name }}
-    </p>
+    <div class="card" style="margin-top:12px;padding:12px 16px;background:#FAFBFD">
+        <div class="small muted" style="line-height:1.65">
+            <strong>Strategi {{ $program->strategy->official_number }}:</strong> {{ $program->strategy->name }}
+            @if($program->subStrategy)<br><strong>Sub Strategi:</strong> {{ $program->subStrategy->name }}@endif
+            <br><strong>Program:</strong> {{ $program->name }}
+            @if($activity->programTarget)<br><strong>Sasaran Program:</strong> {{ $activity->programTarget->name }}@endif
+            <br><strong>Kegiatan {{ $activity->official_code }}:</strong> {{ $activity->name }}
+        </div>
+    </div>
 </div>
 <nav class="detail-tabs" aria-label="Detail Keluaran">
     <button class="detail-tab-btn active" type="button" onclick="switchDetailTab('tab-overview', this)">Overview</button>
     <button class="detail-tab-btn" type="button" onclick="switchDetailTab('tab-update', this)">Update Progress</button>
-    <button class="detail-tab-btn" type="button" onclick="switchDetailTab('tab-bukti', this)">Bukti Dukung</button>
-    <button class="detail-tab-btn" type="button" onclick="switchDetailTab('tab-riwayat', this)">Riwayat</button>
-    <button class="detail-tab-btn" type="button" onclick="switchDetailTab('tab-diskusi', this)">Diskusi</button>
+    <button class="detail-tab-btn" type="button" onclick="switchDetailTab('tab-bukti', this)">Bukti Dukung <span class="badge badge-neutral tabular-nums">{{ $reports->sum(fn($r) => $r->evidence->count()) }}</span></button>
+    <button class="detail-tab-btn" type="button" onclick="switchDetailTab('tab-riwayat', this)">Riwayat <span class="badge badge-neutral tabular-nums">{{ $reports->count() }}</span></button>
+    <button class="detail-tab-btn" type="button" onclick="switchDetailTab('tab-diskusi', this)">Diskusi <span class="badge badge-neutral tabular-nums">{{ $output->discussions->count() }}</span></button>
 </nav>
 
 <section id="tab-overview" class="detail-tab-content active">
     <div class="grid-2">
-        <article class="card"><div class="card-body">
+        <article class="card kpi-card kpi-blue"><div class="card-body" style="padding:0">
             <div class="muted small">Progres resmi terakhir yang ditetapkan admin</div>
-            <div class="kpi-value">{{ $output->current_progress === null ? '—' : $output->current_progress.'%' }}</div>
-            @if($output->current_report)<div class="muted small">{{ $output->current_report->reportingPeriod->name }} {{ $output->current_report->reportingPeriod->year }} · {{ $output->current_report->execution_status }}</div>@endif
+            <div class="kpi-value" style="margin-top:8px">{{ $output->current_progress === null ? '—' : $output->current_progress.'%' }}</div>
+            @if($output->current_progress !== null)
+                <div class="progress-wrap" style="margin-top:10px;height:8px"><div class="progress-bar primary" style="width:{{ $output->current_progress }}%"></div></div>
+            @endif
+            @if($output->current_report)<div class="muted small" style="margin-top:8px">{{ $output->current_report->reportingPeriod->name }} {{ $output->current_report->reportingPeriod->year }} · {{ $output->current_report->execution_status }}</div>@endif
         </div></article>
-        <article class="card"><div class="card-body">
+        <article class="card kpi-card kpi-navy"><div class="card-body" style="padding:0">
             <div class="muted small">Target waktu penyelesaian (sesuai Perpres)</div>
-            <div style="font-size:20px;font-weight:700;margin:8px 0">{{ $output->target_completion ?? 'Tidak tercantum' }}</div>
+            <div style="font-family:var(--font-display);font-size:22px;font-weight:800;margin:8px 0">{{ $output->target_completion ?? 'Tidak tercantum' }}</div>
             <div class="muted small">Target penyelesaian ini terpisah dari periode pelaporan yang dikelola administrator.</div>
         </div></article>
     </div>
     <section class="card" style="margin-top:18px">
         <div class="card-header"><h2 class="section-title" style="margin:0">Instansi dalam dokumen sumber</h2></div>
         <div class="card-body stack">
-        <div>
-            <strong>Penanggung Jawab</strong>
-            <ul class="muted small">
-                @forelse($responsible as $institution)
-                    <li>{{ $institution->name }}</li>
-                @empty
-                    <li>Belum dipetakan</li>
-                @endforelse
-            </ul>
-        </div>
-            <div><strong>Instansi Terkait</strong><ul class="muted small">@forelse($related as $institution)<li>{{ $institution->name }} · tidak memberikan hak input progres</li>@empty<li>Tidak tercantum pada hasil ekstraksi</li>@endforelse</ul></div>
-        <div class="notice notice-warning small">Laporan progres resmi hanya dikirim oleh Penanggung Jawab. Instansi Terkait dapat mengikuti perkembangan, berdiskusi, dan mengunggah dokumen pendukung.</div>
+            <div>
+                <strong class="small" style="text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary)">Penanggung Jawab</strong>
+                <div class="inst-chips">
+                    @forelse($responsible as $institution)
+                        <span class="inst-chip inst-chip-pj">{{ $institution->name }}</span>
+                    @empty
+                        <span class="muted small">Belum dipetakan</span>
+                    @endforelse
+                </div>
+            </div>
+            <div>
+                <strong class="small" style="text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary)">Instansi Terkait</strong>
+                <div class="inst-chips">
+                    @forelse($related as $institution)
+                        <span class="inst-chip">{{ $institution->name }}</span>
+                    @empty
+                        <span class="muted small">Tidak tercantum pada hasil ekstraksi</span>
+                    @endforelse
+                </div>
+            </div>
+            <div class="notice notice-warning small">Laporan progres resmi hanya dikirim oleh Penanggung Jawab. Instansi Terkait tidak memberikan hak input progres, namun dapat mengikuti perkembangan, berdiskusi, dan mengunggah dokumen pendukung.</div>
             <div class="muted small">Sumber: halaman PDF {{ $output->source_page }}. {{ $output->institution_source_text }}</div>
         </div>
     </section>
@@ -74,8 +88,9 @@
             <div class="notice notice-warning">Belum ada periode pelaporan yang dibuka administrator.</div>
         @else
             @if($changeRequest)<div class="notice notice-warning" style="margin-bottom:14px">Ada laporan sebelumnya yang memerlukan perbaikan. Catatan: {{ $changeRequest->review_note }}</div>@endif
-            <form method="POST" action="{{ route('outputs.reports.store', $output) }}#tab-update" class="stack">
+            <form method="POST" enctype="multipart/form-data" action="{{ route('outputs.reports.store', $output) }}#tab-update" class="stack">
                 @csrf
+                <input type="hidden" name="_tab" value="tab-update">
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label" for="reporting_period_id">Periode pelaporan bulanan</label>
@@ -87,7 +102,11 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="progress_percentage">Progres (%)</label>
-                        <input class="form-control" id="progress_percentage" name="progress_percentage" type="number" min="0" max="100" step="1" value="{{ old('progress_percentage', $draft?->progress_percentage ?? $changeRequest?->progress_percentage ?? $output->current_progress ?? 0) }}" required>
+                        @php($initialProgress = old('progress_percentage', $draft?->progress_percentage ?? $changeRequest?->progress_percentage ?? $output->current_progress ?? 0))
+                        <div class="row" style="gap:10px;align-items:center">
+                            <input id="progress_percentage_range" type="range" min="0" max="100" step="1" value="{{ $initialProgress }}" style="flex:1;min-width:120px" aria-label="Slider progres">
+                            <input class="form-control" style="width:92px" id="progress_percentage" name="progress_percentage" type="number" min="0" max="100" step="1" value="{{ $initialProgress }}" required>
+                        </div>
                         <span class="form-hint">Nilai diisi operator dan tidak dihitung dari target waktu penyelesaian.</span>
                     </div>
                     <div class="form-group">
@@ -109,6 +128,11 @@
                     <div class="form-group"><label class="form-label" for="obstacles">Hambatan</label><textarea class="form-control" id="obstacles" name="obstacles" rows="3">{{ old('obstacles', $draft?->obstacles ?? $changeRequest?->obstacles) }}</textarea></div>
                     <div class="form-group"><label class="form-label" for="follow_up">Tindak lanjut</label><textarea class="form-control" id="follow_up" name="follow_up" rows="3">{{ old('follow_up', $draft?->follow_up ?? $changeRequest?->follow_up) }}</textarea></div>
                 </div>
+                <div class="form-group">
+                    <label class="form-label" for="inline-evidence">Lampirkan bukti dukung (opsional saat draf, wajib ada saat pengajuan final)</label>
+                    <input class="form-control" id="inline-evidence" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png">
+                    <span class="form-hint">Batas 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG. Anda juga dapat mengelola beberapa berkas bukti pada tab Bukti Dukung.</span>
+                </div>
                 <div class="row">
                     <button class="btn btn-secondary" type="submit" name="action" value="draft">Simpan Draf</button>
                     <button class="btn btn-primary" type="submit" name="action" value="submit">Tetapkan final & ajukan ke Admin Kemenko</button>
@@ -126,12 +150,13 @@
             @if($draft && $canSubmitReport)
                 <form method="POST" enctype="multipart/form-data" action="{{ route('reports.evidence.store', $draft) }}#tab-bukti" class="row">
                     @csrf
+                    <input type="hidden" name="_tab" value="tab-bukti">
                     <input class="form-control" style="max-width:380px" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png" required>
                     <button class="btn btn-primary" type="submit">Unggah ke Draf</button>
                 </form>
                 <p class="form-hint">Batas 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG. Bukti baru wajib diunggah untuk setiap pengiriman dan tidak dapat dihapus setelah dikirim.</p>
             @elseif($canSubmitReport)
-                <div class="notice">Simpan draf laporan pada tab Update Progress terlebih dahulu untuk menambahkan bukti dukung.</div>
+                <div class="notice">Simpan draf laporan pada tab Update Progress terlebih dahulu (atau unggah langsung dari form Update Progress) untuk menambahkan bukti dukung.</div>
             @endif
             @php($hasEvidence = $reports->contains(fn($report) => $report->evidence->isNotEmpty()))
             @if(!$hasEvidence)<p class="muted">Belum ada bukti dukung yang diunggah.</p>@endif
@@ -139,19 +164,24 @@
                 @if(auth()->user()->isAdmin() && in_array($report->status, ['draft', 'changes_requested'], true))
                     <form method="POST" enctype="multipart/form-data" action="{{ route('reports.evidence.store', $report) }}#tab-bukti" class="row">
                         @csrf
+                        <input type="hidden" name="_tab" value="tab-bukti">
                         <span class="small"><strong>{{ $report->institution?->name ?? 'PJ belum teridentifikasi' }}</strong> · kelola bukti draf/revisi</span>
                         <input class="form-control" style="max-width:380px" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png" required>
                         <button class="btn btn-primary btn-sm" type="submit">Unggah bukti</button>
                     </form>
                 @endif
                 @foreach($report->evidence as $evidence)
+                    @php($canPreview = $evidence->mime_type === 'application/pdf' || str_starts_with((string) $evidence->mime_type, 'image/'))
                     <div class="row spread" style="padding:10px 0;border-bottom:1px solid var(--border)">
                         <div>
                             <a href="{{ route('evidence.download', $evidence) }}">{{ $evidence->original_name }}</a>
+                            @if($canPreview)
+                                · <a class="small" href="{{ route('evidence.download', [$evidence, 'preview' => 1]) }}" target="_blank" rel="noopener">Pratinjau</a>
+                            @endif
                             <div class="muted small">{{ $report->reportingPeriod->name }} {{ $report->reportingPeriod->year }} · {{ $report->institution?->name ?? 'PJ lama belum teridentifikasi' }} · {{ $evidence->uploader->name }} · {{ number_format($evidence->size_bytes / 1048576, 2) }} MB</div>
                         </div>
                         @if(in_array($report->status, ['draft', 'changes_requested'], true) && $evidence->submission_id === null && ($evidence->uploaded_by === auth()->id() || auth()->user()->isAdmin()))
-                            <form method="POST" action="{{ route('evidence.destroy', $evidence) }}#tab-bukti" onsubmit="return confirm('Hapus bukti pada draf ini?')">@csrf @method('DELETE')<button class="btn btn-danger btn-sm">Hapus</button></form>
+                            <form method="POST" action="{{ route('evidence.destroy', $evidence) }}#tab-bukti" onsubmit="return confirm('Hapus bukti pada draf ini?')">@csrf @method('DELETE')<input type="hidden" name="_tab" value="tab-bukti"><button class="btn btn-danger btn-sm">Hapus</button></form>
                         @endif
                     </div>
                 @endforeach
@@ -217,6 +247,7 @@
                     @if(auth()->user()->isOperator())
                         <form method="POST" enctype="multipart/form-data" action="{{ route('reports.internal-review', $report) }}#tab-riwayat" class="stack internal-review-form">
                             @csrf
+                            <input type="hidden" name="_tab" value="tab-riwayat">
                             <strong>Review internal PJ / Instansi Terkait</strong>
                             <div class="form-grid">
                                 <label class="form-group"><span class="form-label">Hasil review</span>
@@ -254,6 +285,7 @@
                             @foreach(['approve' => 'Setujui', 'request-changes' => 'Perlu Revisi'] as $decision => $label)
                                 <form method="POST" action="{{ route('reports.review', [$report, $decision]) }}#tab-riwayat" class="stack">
                                     @csrf
+                                    <input type="hidden" name="_tab" value="tab-riwayat">
                                     <label class="form-label">{{ $label }}
                                         @if($decision === 'request-changes')<textarea class="form-control" name="review_note" rows="2" required placeholder="Alasan perbaikan"></textarea>
                                         @else<textarea class="form-control" name="review_note" rows="2" placeholder="Catatan (opsional)"></textarea>@endif
@@ -290,6 +322,7 @@
                         @endif
                         <form method="POST" action="{{ route('outputs.official-progress.store', [$output, $period]) }}#tab-riwayat" class="stack">
                             @csrf
+                            <input type="hidden" name="_tab" value="tab-riwayat">
                             <div class="form-grid">
                                 <label class="form-group"><span class="form-label">Progres resmi (%)</span>
                                     <input class="form-control" type="number" name="progress_percentage" min="0" max="100" step="1" value="{{ old('progress_percentage', $official?->progress_percentage) }}" required>
@@ -326,7 +359,7 @@
                     @php($beforeProgress = data_get($event->before, 'progress_percentage'))
                     @php($afterProgress = data_get($event->after, 'progress_percentage'))
                     <div class="small" style="padding:8px 0;border-bottom:1px solid var(--border)">
-                        <strong>{{ str_replace(['report.', '_'], ['', ' '], $event->event) }}</strong>
+                        <strong>{{ $event->event_label }}</strong>
                         · {{ $event->user?->name ?? 'Pengguna tidak tersedia' }}
                         · {{ $event->created_at->format('d M Y H:i') }}
                         @if($event->event === 'report.official_progress_decided')
@@ -347,8 +380,10 @@
         <div class="card-header"><h2 class="section-title" style="margin:0">Diskusi Internal Keluaran</h2></div>
         <div class="card-body stack">
             <p class="muted small">Ruang komunikasi internal untuk Admin Kemenko, Penanggung Jawab, dan Instansi Terkait yang tercantum pada Keluaran ini.</p>
+            @if(auth()->user()->isAdmin() || auth()->user()->isOperator())
             <form method="POST" enctype="multipart/form-data" action="{{ route('outputs.discussion.store', $output) }}#tab-diskusi" class="stack">
                 @csrf
+                <input type="hidden" name="_tab" value="tab-diskusi">
                 <div class="form-group">
                     <label class="form-label" for="discussion-message">Komentar atau masukan</label>
                     <textarea class="form-control" id="discussion-message" name="message" rows="3" maxlength="10000">{{ old('message') }}</textarea>
@@ -359,16 +394,31 @@
                 </div>
                 <span class="form-hint">Minimal isi komentar atau lampirkan dokumen. Maksimal 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG.</span>
             </form>
+            @endif
             <div class="stack">
                 @forelse($output->discussions->sortBy('created_at') as $discussion)
+                    @php($canPreviewDiscussion = $discussion->mime_type === 'application/pdf' || str_starts_with((string) $discussion->mime_type, 'image/'))
                     <article class="discussion-entry">
                         <div class="row spread">
                             <strong>{{ $discussion->user->name }}</strong>
-                            <span class="muted small">{{ $discussion->created_at->format('d M Y H:i') }}</span>
+                            <div class="row" style="gap:8px">
+                                <span class="muted small">{{ $discussion->created_at->format('d M Y H:i') }}</span>
+                                @if(auth()->user()->isAdmin() || (int) $discussion->user_id === (int) auth()->id())
+                                    <form method="POST" action="{{ route('outputs.discussion.destroy', $discussion) }}#tab-diskusi" onsubmit="return confirm('Hapus komentar diskusi ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <input type="hidden" name="_tab" value="tab-diskusi">
+                                        <button class="btn btn-outline btn-sm" type="submit">Hapus</button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
                         @if($discussion->message)<p class="discussion-message">{{ $discussion->message }}</p>@endif
                         @if($discussion->path)
                             <a class="small" href="{{ route('outputs.discussion.download', $discussion) }}">{{ $discussion->original_name }}</a>
+                            @if($canPreviewDiscussion)
+                                · <a class="small" href="{{ route('outputs.discussion.download', [$discussion, 'preview' => 1]) }}" target="_blank" rel="noopener">Pratinjau</a>
+                            @endif
                             <span class="muted small"> · {{ number_format($discussion->size_bytes / 1048576, 2) }} MB</span>
                         @endif
                     </article>
@@ -388,10 +438,22 @@
         document.querySelectorAll('.detail-tab-btn').forEach((tab) => tab.classList.toggle('active', tab === button));
     }
 
-    if (window.location.hash === '#tab-update' || window.location.hash === '#tab-bukti' || window.location.hash === '#tab-riwayat' || window.location.hash === '#tab-diskusi') {
-        const target = document.querySelector(window.location.hash);
-        const matchingButton = Array.from(document.querySelectorAll('.detail-tab-btn')).find((tab) => tab.getAttribute('onclick').includes(window.location.hash.slice(1)));
+    const activeTabFromServer = @json(session('active_tab') ?? old('_tab'));
+    const requestedTab = activeTabFromServer || (window.location.hash ? window.location.hash.slice(1) : '');
+    if (['tab-update', 'tab-bukti', 'tab-riwayat', 'tab-diskusi'].includes(requestedTab)) {
+        const target = document.getElementById(requestedTab);
+        const matchingButton = Array.from(document.querySelectorAll('.detail-tab-btn')).find((tab) => tab.getAttribute('onclick').includes(requestedTab));
         if (target && matchingButton) switchDetailTab(target.id, matchingButton);
+    }
+
+    const progressRange = document.getElementById('progress_percentage_range');
+    const progressNumber = document.getElementById('progress_percentage');
+    if (progressRange && progressNumber) {
+        progressRange.addEventListener('input', () => { progressNumber.value = progressRange.value; });
+        progressNumber.addEventListener('input', () => {
+            const val = Math.max(0, Math.min(100, Number(progressNumber.value || 0)));
+            progressRange.value = String(val);
+        });
     }
 </script>
 @endpush

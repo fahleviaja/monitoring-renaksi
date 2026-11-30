@@ -12,11 +12,15 @@ class MonitoringData
 {
     public function outputsFor(User $user): Collection
     {
-        if (! $user->isAdmin() && (
-            ! $user->isOperator()
-            || ! $user->institution_id
-            || ! $user->is_active
-        )) {
+        if (
+            ! $user->isAdmin()
+            && ! ($user->isViewer() && $user->is_active)
+            && (
+                ! $user->isOperator()
+                || ! $user->institution_id
+                || ! $user->is_active
+            )
+        ) {
             return collect();
         }
 
@@ -30,7 +34,7 @@ class MonitoringData
             ->orderBy('source_page')
             ->orderBy('id');
 
-        if (! $user->isAdmin()) {
+        if (! $user->isAdmin() && ! $user->isViewer()) {
             $query->whereHas('institutions', function (Builder $institutions) use ($user): void {
                 $institutions
                     ->where('institutions.id', $user->institution_id)

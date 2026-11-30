@@ -9,7 +9,9 @@ class OutputPolicy
 {
     public function view(User $user, Output $output): bool
     {
-        return $user->isAdmin() || $this->hasOutputRelationship($user, $output);
+        return $user->isAdmin()
+            || ($user->isViewer() && $user->is_active)
+            || $this->hasOutputRelationship($user, $output);
     }
 
     public function update(User $user, Output $output): bool

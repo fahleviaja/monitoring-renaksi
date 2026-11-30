@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditEvent;
+use App\Models\Institution;
+use App\Models\OfficialOutputProgress;
 use App\Models\Output;
 use App\Models\OutputReportingSchedule;
 use App\Models\ReportingPeriod;
@@ -15,18 +17,35 @@ use Illuminate\View\View;
 
 class ReportingPeriodController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $periods = ReportingPeriod::query()
             ->withCount('reports')
             ->orderByDesc('year')
             ->orderByDesc('month')
             ->get();
-        $selectedPeriod = ReportingPeriod::query()->find(request()->integer('period'))
+        $selectedPeriod = ReportingPeriod::query()->find($request->integer('period'))
             ?? $periods->first();
+
+        $search = trim((string) $request->input('q', ''));
+        $institutionId = $request->integer('institution');
+
         $outputs = $selectedPeriod
             ? Output::query()
                 ->whereHas('institutions', fn ($query) => $query->where('output_institutions.role', 'responsible'))
+                ->when($search !== '', function ($query) use ($search): void {
+                    $query->where(function ($subQuery) use ($search): void {
+                        $subQuery->where('name', 'like', '%'.$search.'%')
+                            ->orWhereHas('activity', fn ($actQuery) => $actQuery
+                                ->where('official_code', 'like', '%'.$search.'%')
+                                ->orWhere('name', 'like', '%'.$search.'%'));
+                    });
+                })
+                ->when($institutionId > 0, function ($query) use ($institutionId): void {
+                    $query->whereHas('institutions', fn ($instQuery) => $instQuery
+                        ->where('institutions.id', $institutionId)
+                        ->where('output_institutions.role', 'responsible'));
+                })
                 ->with(['activity', 'institutions' => fn ($query) => $query->wherePivot('role', 'responsible')])
                 ->orderBy('source_page')
                 ->orderBy('id')
@@ -38,12 +57,17 @@ class ReportingPeriodController extends Controller
                 ->get()
                 ->keyBy('output_id')
             : collect();
+        $responsibleInstitutions = Institution::query()
+            ->whereHas('outputs', fn ($query) => $query->where('output_institutions.role', 'responsible'))
+            ->orderBy('name')
+            ->get(['id', 'name']);
 
         return view('admin.periods', [
             'periods' => $periods,
             'selectedPeriod' => $selectedPeriod,
             'outputs' => $outputs,
             'schedules' => $schedules,
+            'responsibleInstitutions' => $responsibleInstitutions,
         ]);
     }
 
@@ -131,5 +155,95 @@ class ReportingPeriodController extends Controller
         });
 
         return back()->with('status', 'Status periode diperbarui.');
+    }
+
+    public function bulkSchedule(Request $request, ReportingPeriod $period): RedirectResponse
+    {
+        $data = $request->validate([
+            'due_at' => ['required', 'date'],
+            'max_revisions' => ['required', 'integer', 'between:0,20'],
+            'revision_deadline_at' => [
+                'nullable',
+                'required_unless:max_revisions,0',
+                'date',
+                'after_or_equal:due_at',
+            ],
+            'scope' => ['required', 'in:missing_only,all'],
+        ]);
+        if ((int) $data['max_revisions'] === 0) {
+            $data['revision_deadline_at'] = null;
+        }
+
+        $outputIds = Output::query()
+            ->whereHas('institutions', fn ($query) => $query->where('output_institutions.role', 'responsible'))
+            ->pluck('id');
+
+        if ($data['scope'] === 'missing_only') {
+            $existingIds = OutputReportingSchedule::query()
+                ->where('reporting_period_id', $period->id)
+                ->pluck('output_id');
+            $outputIds = $outputIds->diff($existingIds)->values();
+        }
+
+        $updatedCount = 0;
+        DB::transaction(function () use ($data, $outputIds, $period, &$updatedCount): void {
+            foreach ($outputIds as $outputId) {
+                OutputReportingSchedule::updateOrCreate(
+                    ['output_id' => $outputId, 'reporting_period_id' => $period->id],
+                    [
+                        'due_at' => $data['due_at'],
+                        'max_revisions' => $data['max_revisions'],
+                        'revision_deadline_at' => $data['revision_deadline_at'],
+                    ]
+                );
+                $updatedCount++;
+            }
+
+            AuditEvent::create([
+                'user_id' => auth()->id(),
+                'event' => 'period.bulk_schedule_changed',
+                'subject_type' => ReportingPeriod::class,
+                'subject_id' => $period->id,
+                'after' => [
+                    'scope' => $data['scope'],
+                    'updated_outputs' => $updatedCount,
+                    'due_at' => $data['due_at'],
+                    'max_revisions' => (int) $data['max_revisions'],
+                    'revision_deadline_at' => $data['revision_deadline_at'],
+                ],
+            ]);
+        });
+
+        return redirect()->route('admin.periods', ['period' => $period->id])
+            ->with('status', "Deadline dan batas revisi diperbarui untuk {$updatedCount} Keluaran.");
+    }
+
+    public function destroy(ReportingPeriod $period): RedirectResponse
+    {
+        $hasReports = $period->reports()->exists();
+        $hasOfficialProgress = OfficialOutputProgress::query()->where('reporting_period_id', $period->id)->exists();
+        abort_if(
+            $hasReports || $hasOfficialProgress,
+            409,
+            'Periode yang sudah memiliki laporan atau progres resmi tidak dapat dihapus.'
+        );
+
+        $before = $period->only(['name', 'year', 'month', 'status']);
+        $periodId = $period->id;
+
+        DB::transaction(function () use ($period, $periodId, $before): void {
+            OutputReportingSchedule::query()->where('reporting_period_id', $periodId)->delete();
+            $period->delete();
+
+            AuditEvent::create([
+                'user_id' => auth()->id(),
+                'event' => 'period.deleted',
+                'subject_type' => ReportingPeriod::class,
+                'subject_id' => $periodId,
+                'before' => $before,
+            ]);
+        });
+
+        return redirect()->route('admin.periods')->with('status', 'Periode pelaporan kosong berhasil dihapus.');
     }
 }

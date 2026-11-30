@@ -71,4 +71,9 @@ class User extends Authenticatable
     {
         return $this->role === 'operator';
     }
+
+    public function isViewer(): bool
+    {
+        return $this->role === 'viewer';
+    }
 }

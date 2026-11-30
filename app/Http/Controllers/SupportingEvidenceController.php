@@ -6,8 +6,10 @@ use App\Models\AuditEvent;
 use App\Models\ProgressReport;
 use App\Models\OutputReportingSchedule;
 use App\Models\SupportingEvidence;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -47,32 +49,58 @@ class SupportingEvidenceController extends Controller
         $file = $data['evidence'];
         $path = $file->store('renaksi-evidence', 'local');
         abort_unless($path, 500, 'Bukti dukung gagal disimpan.');
-        $evidence = $report->evidence()->create([
-            'submission_id' => null,
-            'uploaded_by' => auth()->id(),
-            'original_name' => $file->getClientOriginalName(),
-            'disk' => 'local',
-            'path' => $path,
-            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-            'size_bytes' => $file->getSize(),
-        ]);
 
-        AuditEvent::create([
-            'user_id' => auth()->id(),
-            'event' => 'evidence.uploaded',
-            'subject_type' => SupportingEvidence::class,
-            'subject_id' => $evidence->id,
-            'after' => ['progress_report_id' => $report->id, 'original_name' => $evidence->original_name],
-        ]);
+        try {
+            DB::transaction(function () use ($file, $path, $report): void {
+                $evidence = $report->evidence()->create([
+                    'submission_id' => null,
+                    'uploaded_by' => auth()->id(),
+                    'original_name' => $file->getClientOriginalName(),
+                    'disk' => 'local',
+                    'path' => $path,
+                    'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                    'size_bytes' => $file->getSize(),
+                ]);
 
-        return back()->with('status', 'Bukti dukung berhasil diunggah.');
+                AuditEvent::create([
+                    'user_id' => auth()->id(),
+                    'event' => 'evidence.uploaded',
+                    'subject_type' => SupportingEvidence::class,
+                    'subject_id' => $evidence->id,
+                    'after' => ['progress_report_id' => $report->id, 'original_name' => $evidence->original_name],
+                ]);
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('local')->delete($path);
+            throw $e;
+        }
+
+        return back()
+            ->with('status', 'Bukti dukung berhasil diunggah.')
+            ->with('active_tab', 'tab-bukti');
     }
 
-    public function download(SupportingEvidence $evidence): StreamedResponse
+    public function download(Request $request, SupportingEvidence $evidence): StreamedResponse
     {
         Gate::authorize('view', $evidence->report->output);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk($evidence->disk);
 
-        return Storage::disk($evidence->disk)->download($evidence->path, $evidence->original_name);
+        if ($request->boolean('preview') && $this->isPreviewableMime($evidence->mime_type)) {
+            return $disk->response($evidence->path, $evidence->original_name, [
+                'Content-Disposition' => 'inline; filename="'.addslashes($evidence->original_name).'"',
+            ]);
+        }
+
+        return $disk->download($evidence->path, $evidence->original_name);
+    }
+
+    private function isPreviewableMime(?string $mime): bool
+    {
+        return $mime !== null && (
+            $mime === 'application/pdf'
+            || str_starts_with($mime, 'image/')
+        );
     }
 
     public function destroy(SupportingEvidence $evidence): RedirectResponse
@@ -107,6 +135,8 @@ class SupportingEvidenceController extends Controller
             'before' => $before,
         ]);
 
-        return back()->with('status', 'Bukti dukung pada draf dihapus.');
+        return back()
+            ->with('status', 'Bukti dukung pada draf dihapus.')
+            ->with('active_tab', 'tab-bukti');
     }
 }

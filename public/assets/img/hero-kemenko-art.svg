@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E5CA8" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="goldWave" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+    <linearGradient id="bldgFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="bldgSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="540" height="180" fill="url(#skyGlow)"/>
+
+  <!-- Subtle architectural glow behind building -->
+  <circle cx="350" cy="85" r="110" fill="#93C5FD" fill-opacity="0.12"/>
+
+  <!-- Flagpole & Indonesian Flag (left of building) -->
+  <line x1="168" y1="54" x2="168" y2="152" stroke="#E2E8F0" stroke-width="2.5"/>
+  <path d="M169 57 C185 52, 198 63, 214 58 L214 75 C198 80, 185 69, 169 74 Z" fill="#DC2626"/>
+  <path d="M169 74 C185 69, 198 80, 214 75 L214 91 C198 96, 185 85, 169 90 Z" fill="#FFFFFF"/>
+
+  <!-- Right Glass Wing -->
+  <polygon points="392,38 518,64 518,158 392,158" fill="#1E3A5F" opacity="0.88"/>
+  <polygon points="396,44 512,68 512,154 396,154" fill="#3B82F6" fill-opacity="0.28"/>
+  <g stroke="#93C5FD" stroke-opacity="0.35" stroke-width="1.2">
+    <line x1="418" y1="49" x2="418" y2="154"/>
+    <line x1="440" y1="53" x2="440" y2="154"/>
+    <line x1="462" y1="58" x2="462" y2="154"/>
+    <line x1="484" y1="62" x2="484" y2="154"/>
+    <line x1="396" y1="74" x2="512" y2="92"/>
+    <line x1="396" y1="98" x2="512" y2="112"/>
+    <line x1="396" y1="122" x2="512" y2="132"/>
+  </g>
+
+  <!-- Main Neoclassical Kemenko Facade -->
+  <polygon points="244,44 396,18 396,160 244,160" fill="url(#bldgFront)"/>
+  <polygon points="244,44 396,18 396,26 244,51" fill="#E2E8F0"/>
+  <polygon points="244,44 226,52 226,160 244,160" fill="url(#bldgSide)" opacity="0.65"/>
+
+  <!-- Pediment / Central Portico -->
+  <polygon points="266,54 326,42 384,54 384,158 266,158" fill="#F1F5F9"/>
+  <polygon points="262,56 326,34 388,56" fill="#E2E8F0"/>
+
+  <!-- Columns -->
+  <g fill="#CBD5E1">
+    <rect x="272" y="64" width="8" height="90" rx="1"/>
+    <rect x="290" y="60" width="8" height="94" rx="1"/>
+    <rect x="356" y="60" width="8" height="94" rx="1"/>
+    <rect x="372" y="64" width="8" height="90" rx="1"/>
+  </g>
+
+  <!-- Central Emblem & Kemenko Sign Plate -->
+  <rect x="302" y="60" width="50" height="62" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <!-- Stylized Garuda Seal -->
+  <circle cx="327" cy="77" r="10" fill="#F59E0B" fill-opacity="0.22" stroke="#D97706" stroke-width="1.4"/>
+  <path d="M320 75 Q327 71 334 75 L331 82 Q327 85 323 82 Z" fill="#D97706"/>
+  <text x="327" y="99" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="8.5" font-weight="800" fill="#0F2942">KEMENKO</text>
+  <text x="327" y="109" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="5.8" font-weight="700" fill="#1A4B84">PEREKONOMIAN</text>
+
+  <!-- Dark Entrance -->
+  <rect x="312" y="128" width="30" height="30" rx="2" fill="#0F2942"/>
+
+  <!-- Sweeping Blue & Gold Ribbon Curves (Bottom Right) -->
+  <path d="M180 180 C280 172, 395 148, 540 88 L540 180 Z" fill="#1E40AF" fill-opacity="0.55"/>
+  <path d="M195 180 C310 176, 425 146, 540 94 L540 120 C435 162, 325 180, 225 180 Z" fill="url(#goldWave)"/>
+  <path d="M275 180 C375 170, 465 144, 540 118 L540 180 Z" fill="#0F2942" fill-opacity="0.82"/>
+</svg>

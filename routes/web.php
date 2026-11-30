@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ReportingPeriodController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -37,13 +38,18 @@ Route::middleware(['auth', 'active'])->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/informasi', InformationController::class)->name('informasi');
+    Route::get('/informasi/perpres-41-2026', [InformationController::class, 'downloadPerpres'])->name('informasi.perpres-pdf');
     Route::get('/monev', [MonitoringController::class, 'index'])->name('monev');
+    Route::get('/monev/export', [MonitoringController::class, 'export'])->name('monev.export');
     Route::get('/rekap', RekapController::class)->name('rekap');
+    Route::get('/rekap/export', [RekapController::class, 'export'])->name('rekap.export');
     Route::get('/outputs/{output}', [OutputController::class, 'show'])->name('outputs.show');
     Route::post('/outputs/{output}/discussion', [OutputDiscussionController::class, 'store'])
         ->name('outputs.discussion.store');
     Route::get('/output-discussions/{discussion}/download', [OutputDiscussionController::class, 'download'])
         ->name('outputs.discussion.download');
+    Route::delete('/output-discussions/{discussion}', [OutputDiscussionController::class, 'destroy'])
+        ->name('outputs.discussion.destroy');
     Route::post('/outputs/{output}/reports', [ProgressReportController::class, 'store'])
         ->name('outputs.reports.store');
     Route::post('/reports/{report}/review/{decision}', [ProgressReportController::class, 'review'])
@@ -65,6 +71,9 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/periods', [ReportingPeriodController::class, 'index'])->name('periods');
         Route::post('/periods', [ReportingPeriodController::class, 'store'])->name('periods.store');
         Route::post('/periods/{period}/toggle', [ReportingPeriodController::class, 'toggle'])->name('periods.toggle');
+        Route::delete('/periods/{period}', [ReportingPeriodController::class, 'destroy'])->name('periods.destroy');
+        Route::post('/periods/{period}/bulk-schedule', [ReportingPeriodController::class, 'bulkSchedule'])
+            ->name('periods.bulk-schedule');
         Route::post('/periods/{period}/outputs/{output}/schedule', [ReportingPeriodController::class, 'schedule'])
             ->name('periods.schedule');
         Route::get('/users', [UserManagementController::class, 'index'])->name('users');
@@ -74,5 +83,6 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/users/{user}/toggle', [UserManagementController::class, 'toggle'])->name('users.toggle');
         Route::post('/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])
             ->name('users.reset-password');
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs');
     });
 });

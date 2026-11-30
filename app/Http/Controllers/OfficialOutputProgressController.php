@@ -101,6 +101,8 @@ class OfficialOutputProgressController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Progres resmi Keluaran untuk periode ini berhasil ditetapkan.');
+        return back()
+            ->with('status', 'Progres resmi Keluaran untuk periode ini berhasil ditetapkan.')
+            ->with('active_tab', 'tab-riwayat');
     }
 }

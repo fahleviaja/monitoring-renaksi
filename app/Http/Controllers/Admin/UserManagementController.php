@@ -48,38 +48,45 @@ class UserManagementController extends Controller
 
     public function store(Request $request, ResponsibleInstitutionAccountProvisioner $provisioner): RedirectResponse
     {
+        $role = $request->input('role', 'operator');
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', 'in:operator'],
-            'institution_id' => ['required', 'exists:institutions,id'],
+            'role' => ['required', 'in:operator,viewer'],
+            'institution_id' => [$role === 'operator' ? 'required' : 'nullable', 'exists:institutions,id'],
             'password' => ['required', 'confirmed', Password::min(12)],
         ]);
-        if (! Institution::query()
-            ->whereKey($data['institution_id'])
-            ->whereHas('outputs', fn ($query) => $query->where('output_institutions.role', 'responsible'))
-            ->exists()) {
-            throw ValidationException::withMessages([
-                'institution_id' => 'Akun operator hanya dapat dibuat untuk K/L yang menjadi Penanggung Jawab.',
-            ]);
-        }
-        $institution = Institution::query()->findOrFail($data['institution_id']);
-        if (strtolower($data['email']) !== $provisioner->loginIdFor($institution)) {
-            throw ValidationException::withMessages([
-                'email' => 'ID login operator harus mengikuti alamat standar K/L yang dipilih.',
-            ]);
+        $data['email'] = strtolower($data['email']);
+
+        if ($data['role'] === 'operator') {
+            if (! Institution::query()
+                ->whereKey($data['institution_id'])
+                ->whereHas('outputs', fn ($query) => $query->where('output_institutions.role', 'responsible'))
+                ->exists()) {
+                throw ValidationException::withMessages([
+                    'institution_id' => 'Akun operator hanya dapat dibuat untuk K/L yang menjadi Penanggung Jawab.',
+                ]);
+            }
+            $institution = Institution::query()->findOrFail($data['institution_id']);
+            if ($data['email'] !== $provisioner->loginIdFor($institution)) {
+                throw ValidationException::withMessages([
+                    'email' => 'ID login operator harus mengikuti alamat standar K/L yang dipilih.',
+                ]);
+            }
         }
 
         $user = DB::transaction(function () use ($data): User {
-            Institution::query()->lockForUpdate()->findOrFail($data['institution_id']);
+            if ($data['role'] === 'operator') {
+                Institution::query()->lockForUpdate()->findOrFail($data['institution_id']);
 
-            if ($data['role'] === 'operator' && User::query()
-                ->where('institution_id', $data['institution_id'])
-                ->where('role', 'operator')
-                ->exists()) {
-                throw ValidationException::withMessages([
-                    'institution_id' => 'K/L tersebut sudah memiliki akun operator.',
-                ]);
+                if (User::query()
+                    ->where('institution_id', $data['institution_id'])
+                    ->where('role', 'operator')
+                    ->exists()) {
+                    throw ValidationException::withMessages([
+                        'institution_id' => 'K/L tersebut sudah memiliki akun operator.',
+                    ]);
+                }
             }
 
             return User::create($data + [
@@ -104,31 +111,33 @@ class UserManagementController extends Controller
     public function toggle(User $user): RedirectResponse
     {
         abort_if($user->isAdmin(), 422, 'Akun administrator tidak dapat diubah dari pengelolaan akun K/L.');
-        abort_unless($user->isOperator(), 404);
+        abort_unless($user->isOperator() || $user->isViewer(), 404);
         if (! $user->is_active) {
             abort_unless(
                 $user->credentials_ready && $user->initial_credentials_issued,
                 422,
                 'Terbitkan kredensial awal sebelum mengaktifkan akun.'
             );
-            abort_unless(
-                Institution::query()
-                    ->whereKey($user->institution_id)
-                    ->whereHas('outputs', fn ($query) => $query->where('output_institutions.role', 'responsible'))
-                    ->exists(),
-                422,
-                'Akun hanya dapat diaktifkan untuk K/L Penanggung Jawab.'
-            );
-            abort_if(
-                User::query()
-                    ->where('institution_id', $user->institution_id)
-                    ->where('role', 'operator')
-                    ->where('is_active', true)
-                    ->where('id', '!=', $user->id)
-                    ->exists(),
-                422,
-                'K/L ini sudah memiliki akun operator aktif.'
-            );
+            if ($user->isOperator()) {
+                abort_unless(
+                    Institution::query()
+                        ->whereKey($user->institution_id)
+                        ->whereHas('outputs', fn ($query) => $query->where('output_institutions.role', 'responsible'))
+                        ->exists(),
+                    422,
+                    'Akun hanya dapat diaktifkan untuk K/L Penanggung Jawab.'
+                );
+                abort_if(
+                    User::query()
+                        ->where('institution_id', $user->institution_id)
+                        ->where('role', 'operator')
+                        ->where('is_active', true)
+                        ->where('id', '!=', $user->id)
+                        ->exists(),
+                    422,
+                    'K/L ini sudah memiliki akun operator aktif.'
+                );
+            }
         }
 
         $before = ['is_active' => $user->is_active];

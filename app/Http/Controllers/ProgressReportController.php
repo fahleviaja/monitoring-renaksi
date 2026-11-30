@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ProgressReportController extends Controller
@@ -31,6 +32,7 @@ class ProgressReportController extends Controller
             'obstacles' => ['nullable', 'string', 'max:10000'],
             'follow_up' => ['nullable', 'string', 'max:10000'],
             'action' => ['required', 'in:draft,submit'],
+            'evidence' => ['nullable', 'file', 'mimes:pdf,docx,xlsx,zip,jpg,jpeg,png', 'max:25600'],
         ]);
 
         $period = ReportingPeriod::findOrFail($data['reporting_period_id']);
@@ -42,99 +44,134 @@ class ProgressReportController extends Controller
         abort_unless($schedule && $schedule->due_at, 403, 'Deadline Keluaran ini belum diatur administrator.');
 
         $institutionId = auth()->user()->institution_id;
+        $uploadedFile = $request->file('evidence');
+        $uploadedPath = null;
 
-        DB::transaction(function () use ($data, $output, $period, $schedule, $institutionId): void {
-            $report = ProgressReport::query()
-                ->where('output_id', $output->id)
-                ->where('reporting_period_id', $period->id)
-                ->where('institution_id', $institutionId)
-                ->lockForUpdate()
-                ->first();
-
-            $isRevision = $report?->status === 'changes_requested';
-            $deadline = $isRevision ? $schedule->revision_deadline_at : $schedule->due_at;
-            abort_unless($deadline && now()->lte($deadline), 403, 'Batas waktu pelaporan atau revisi telah lewat.');
-            abort_if($report && in_array($report->status, ['submitted', 'approved'], true), 409,
-                'Laporan sudah dikirim dan sedang ditinjau atau telah disetujui.');
-            abort_if($isRevision && $report->revision_count >= $schedule->max_revisions, 409,
-                'Batas maksimal revisi laporan telah tercapai.');
-
-            $report ??= new ProgressReport([
-                'output_id' => $output->id,
-                'reporting_period_id' => $period->id,
-                'institution_id' => $institutionId,
-                'user_id' => auth()->id(),
-            ]);
-            $before = $report->exists ? $report->only([
-                'progress_percentage',
-                'execution_status',
-                'physical_realization',
-                'achievement_summary',
-                'obstacles',
-                'follow_up',
-                'institution_id',
-                'status',
-                'review_note',
-            ]) : null;
-            $report->fill([
-                'progress_percentage' => $data['progress_percentage'],
-                'execution_status' => $data['execution_status'],
-                'physical_realization' => $data['physical_realization'] ?? null,
-                'achievement_summary' => $data['achievement_summary'] ?? null,
-                'obstacles' => $data['obstacles'] ?? null,
-                'follow_up' => $data['follow_up'] ?? null,
-                'status' => $data['action'] === 'submit' ? 'submitted' : ($isRevision ? 'changes_requested' : 'draft'),
-            ]);
-            if ($data['action'] === 'submit') {
-                if (! $report->evidence()->whereNull('submission_id')->exists()) {
-                    throw ValidationException::withMessages([
-                        'evidence' => 'Unggah bukti dukung terbaru sebelum mengirim laporan.',
-                    ]);
-                }
-                $report->submitted_at = now();
-                if ($isRevision) {
-                    $report->revision_count++;
-                }
+        try {
+            if ($uploadedFile) {
+                $uploadedPath = $uploadedFile->store('renaksi-evidence', 'local');
+                abort_unless($uploadedPath, 500, 'Bukti dukung gagal disimpan.');
             }
-            $report->save();
 
-            if ($data['action'] === 'submit') {
-                $submission = ProgressReportSubmission::create([
-                    'progress_report_id' => $report->id,
-                    'submission_number' => $report->submissions()->count() + 1,
+            DB::transaction(function () use ($data, $output, $period, $schedule, $institutionId, $uploadedFile, $uploadedPath): void {
+                $report = ProgressReport::query()
+                    ->where('output_id', $output->id)
+                    ->where('reporting_period_id', $period->id)
+                    ->where('institution_id', $institutionId)
+                    ->lockForUpdate()
+                    ->first();
+
+                $isRevision = $report?->status === 'changes_requested';
+                $deadline = $isRevision ? $schedule->revision_deadline_at : $schedule->due_at;
+                abort_unless($deadline && now()->lte($deadline), 403, 'Batas waktu pelaporan atau revisi telah lewat.');
+                abort_if($report && in_array($report->status, ['submitted', 'approved'], true), 409,
+                    'Laporan sudah dikirim dan sedang ditinjau atau telah disetujui.');
+                abort_if($isRevision && $report->revision_count >= $schedule->max_revisions, 409,
+                    'Batas maksimal revisi laporan telah tercapai.');
+
+                $report ??= new ProgressReport([
+                    'output_id' => $output->id,
+                    'reporting_period_id' => $period->id,
+                    'institution_id' => $institutionId,
                     'user_id' => auth()->id(),
-                    'progress_percentage' => $report->progress_percentage,
-                    'execution_status' => $report->execution_status,
-                    'achievement_summary' => $report->achievement_summary,
-                    'obstacles' => $report->obstacles,
-                    'follow_up' => $report->follow_up,
-                    'status' => 'submitted',
-                    'submitted_at' => now(),
                 ]);
-                $report->evidence()->whereNull('submission_id')->update(['submission_id' => $submission->id]);
-            }
-
-            AuditEvent::create([
-                'user_id' => auth()->id(),
-                'event' => $data['action'] === 'submit' ? 'report.submitted' : 'report.draft_saved',
-                'subject_type' => ProgressReport::class,
-                'subject_id' => $report->id,
-                'before' => $before,
-                'after' => $report->only([
+                $before = $report->exists ? $report->only([
                     'progress_percentage',
                     'execution_status',
                     'physical_realization',
                     'achievement_summary',
                     'obstacles',
                     'follow_up',
+                    'institution_id',
                     'status',
-                ]),
-            ]);
-        });
+                    'review_note',
+                ]) : null;
+                $report->fill([
+                    'progress_percentage' => $data['progress_percentage'],
+                    'execution_status' => $data['execution_status'],
+                    'physical_realization' => $data['physical_realization'] ?? null,
+                    'achievement_summary' => $data['achievement_summary'] ?? null,
+                    'obstacles' => $data['obstacles'] ?? null,
+                    'follow_up' => $data['follow_up'] ?? null,
+                    'status' => $data['action'] === 'submit' ? 'submitted' : ($isRevision ? 'changes_requested' : 'draft'),
+                ]);
+                $report->save();
 
-        return back()->with('status', $data['action'] === 'submit'
-            ? 'Laporan dikirim untuk ditinjau.'
-            : 'Draf laporan tersimpan.');
+                if ($uploadedFile && $uploadedPath) {
+                    $evidence = $report->evidence()->create([
+                        'submission_id' => null,
+                        'uploaded_by' => auth()->id(),
+                        'original_name' => $uploadedFile->getClientOriginalName(),
+                        'disk' => 'local',
+                        'path' => $uploadedPath,
+                        'mime_type' => $uploadedFile->getMimeType() ?: 'application/octet-stream',
+                        'size_bytes' => $uploadedFile->getSize(),
+                    ]);
+                    AuditEvent::create([
+                        'user_id' => auth()->id(),
+                        'event' => 'evidence.uploaded',
+                        'subject_type' => \App\Models\SupportingEvidence::class,
+                        'subject_id' => $evidence->id,
+                        'after' => ['progress_report_id' => $report->id, 'original_name' => $evidence->original_name],
+                    ]);
+                }
+
+                if ($data['action'] === 'submit') {
+                    if (! $report->evidence()->whereNull('submission_id')->exists()) {
+                        throw ValidationException::withMessages([
+                            'evidence' => 'Unggah bukti dukung terbaru sebelum mengirim laporan.',
+                        ]);
+                    }
+                    $report->submitted_at = now();
+                    if ($isRevision) {
+                        $report->revision_count++;
+                    }
+                    $report->save();
+
+                    $submission = ProgressReportSubmission::create([
+                        'progress_report_id' => $report->id,
+                        'submission_number' => $report->submissions()->count() + 1,
+                        'user_id' => auth()->id(),
+                        'progress_percentage' => $report->progress_percentage,
+                        'execution_status' => $report->execution_status,
+                        'achievement_summary' => $report->achievement_summary,
+                        'obstacles' => $report->obstacles,
+                        'follow_up' => $report->follow_up,
+                        'status' => 'submitted',
+                        'submitted_at' => now(),
+                    ]);
+                    $report->evidence()->whereNull('submission_id')->update(['submission_id' => $submission->id]);
+                }
+
+                AuditEvent::create([
+                    'user_id' => auth()->id(),
+                    'event' => $data['action'] === 'submit' ? 'report.submitted' : 'report.draft_saved',
+                    'subject_type' => ProgressReport::class,
+                    'subject_id' => $report->id,
+                    'before' => $before,
+                    'after' => $report->only([
+                        'progress_percentage',
+                        'execution_status',
+                        'physical_realization',
+                        'achievement_summary',
+                        'obstacles',
+                        'follow_up',
+                        'status',
+                    ]),
+                ]);
+            });
+        } catch (\Throwable $e) {
+            if ($uploadedPath) {
+                Storage::disk('local')->delete($uploadedPath);
+            }
+            throw $e;
+        }
+
+        return back()
+            ->with('status', $data['action'] === 'submit'
+                ? 'Laporan dikirim untuk ditinjau.'
+                : 'Draf laporan tersimpan.')
+            ->with('active_tab', 'tab-update');
     }
 
     public function review(Request $request, ProgressReport $report, string $decision): RedirectResponse
@@ -191,7 +228,9 @@ class ProgressReportController extends Controller
             ]);
         });
 
-        return back()->with('status', 'Keputusan peninjauan tersimpan.');
+        return back()
+            ->with('status', 'Keputusan peninjauan tersimpan.')
+            ->with('active_tab', 'tab-riwayat');
     }
 
     public function internalReview(Request $request, ProgressReport $report): RedirectResponse
@@ -218,35 +257,44 @@ class ProgressReportController extends Controller
             $report->institution?->name ?? 'PJ belum teridentifikasi',
         );
 
-        DB::transaction(function () use ($data, $file, $outputId, $path, $reportContext, $reportId, $userId): void {
-            $discussion = OutputDiscussion::create([
-                'output_id' => $outputId,
-                'user_id' => $userId,
-                'message' => 'Review internal · '.$reportContext.' · '
-                    .($data['decision'] === 'reviewed' ? 'Ditinjau' : 'Perlu tindak lanjut')
-                    ."\n".$data['review_note'],
-                'original_name' => $file?->getClientOriginalName(),
-                'disk' => $file ? 'local' : null,
-                'path' => $path,
-                'mime_type' => $file?->getMimeType(),
-                'size_bytes' => $file?->getSize(),
-            ]);
+        try {
+            DB::transaction(function () use ($data, $file, $outputId, $path, $reportContext, $reportId, $userId): void {
+                $discussion = OutputDiscussion::create([
+                    'output_id' => $outputId,
+                    'user_id' => $userId,
+                    'message' => 'Review internal · '.$reportContext.' · '
+                        .($data['decision'] === 'reviewed' ? 'Ditinjau' : 'Perlu tindak lanjut')
+                        ."\n".$data['review_note'],
+                    'original_name' => $file?->getClientOriginalName(),
+                    'disk' => $file ? 'local' : null,
+                    'path' => $path,
+                    'mime_type' => $file?->getMimeType(),
+                    'size_bytes' => $file?->getSize(),
+                ]);
 
-            AuditEvent::create([
-                'user_id' => $userId,
-                'event' => 'report.internal_reviewed',
-                'subject_type' => ProgressReport::class,
-                'subject_id' => $reportId,
-                'after' => [
-                    'decision' => $data['decision'],
-                    'review_note' => $data['review_note'],
-                    'institution_id' => auth()->user()->institution_id,
-                    'discussion_id' => $discussion->id,
-                    'document_attached' => $file !== null,
-                ],
-            ]);
-        });
+                AuditEvent::create([
+                    'user_id' => $userId,
+                    'event' => 'report.internal_reviewed',
+                    'subject_type' => ProgressReport::class,
+                    'subject_id' => $reportId,
+                    'after' => [
+                        'decision' => $data['decision'],
+                        'review_note' => $data['review_note'],
+                        'institution_id' => auth()->user()->institution_id,
+                        'discussion_id' => $discussion->id,
+                        'document_attached' => $file !== null,
+                    ],
+                ]);
+            });
+        } catch (\Throwable $e) {
+            if ($path) {
+                Storage::disk('local')->delete($path);
+            }
+            throw $e;
+        }
 
-        return back()->with('status', 'Review internal dan catatan tersimpan. Keputusan ini tidak menggantikan pemeriksaan Admin Kemenko.');
+        return back()
+            ->with('status', 'Review internal dan catatan tersimpan. Keputusan ini tidak menggantikan pemeriksaan Admin Kemenko.')
+            ->with('active_tab', 'tab-riwayat');
     }
 }
