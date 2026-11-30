@@ -60,6 +60,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/outputs/{output}/periods/{period}/official-progress', [OfficialOutputProgressController::class, 'store'])
         ->middleware('admin')
         ->name('outputs.official-progress.store');
+    Route::post('/outputs/{output}/evidence', [SupportingEvidenceController::class, 'storeForOutput'])
+        ->name('outputs.evidence.store');
     Route::post('/reports/{report}/evidence', [SupportingEvidenceController::class, 'store'])
         ->name('reports.evidence.store');
     Route::get('/evidence/{evidence}/download', [SupportingEvidenceController::class, 'download'])

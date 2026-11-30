@@ -17,17 +17,16 @@
             <div class="form-group"><label class="form-label" for="audit-event">Jenis Aktivitas</label>
                 <select class="form-control" id="audit-event" name="event">
                     <option value="">Semua aktivitas</option>
-                    @foreach($eventTypes as $eventType)
-                        @php($sample = new \App\Models\AuditEvent(['event' => $eventType]))
-                        <option value="{{ $eventType }}" @selected(request('event') === $eventType)>{{ $sample->event_label }} ({{ $eventType }})</option>
+                    @foreach($eventTypes as $eventType => $eventLabel)
+                        <option value="{{ $eventType }}" @selected(request('event') === $eventType)>{{ $eventLabel }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="form-group"><label class="form-label" for="audit-user">Pengguna</label>
+            <div class="form-group"><label class="form-label" for="audit-user">Pengguna / Instansi</label>
                 <select class="form-control" id="audit-user" name="user_id">
                     <option value="">Semua pengguna</option>
                     @foreach($users as $user)
-                        <option value="{{ $user->id }}" @selected((string) request('user_id') === (string) $user->id)>{{ $user->name }} ({{ $user->email }})</option>
+                        <option value="{{ $user->id }}" @selected((string) request('user_id') === (string) $user->id)>{{ $user->institution?->name ?? $user->name }} ({{ $user->email }})</option>
                     @endforeach
                 </select>
             </div>
@@ -60,25 +59,37 @@
                 <tr>
                     <th scope="col">Waktu</th>
                     <th scope="col">Aktivitas</th>
-                    <th scope="col">Pengguna</th>
-                    <th scope="col">Subjek</th>
-                    <th scope="col">Ringkasan Perubahan</th>
+                    <th scope="col">Pelaku / Instansi</th>
+                    <th scope="col">Objek Terkait</th>
+                    <th scope="col">Perubahan yang Dilakukan</th>
                 </tr>
             </thead>
             <tbody>
             @forelse($events as $event)
+                @php($row = $presentedEvents[$event->id] ?? null)
                 <tr>
-                    <td class="small">{{ $event->created_at->format('d M Y H:i:s') }}</td>
+                    <td class="small tabular-nums" style="white-space:nowrap">{{ $event->created_at->format('d M Y, H:i') }}</td>
+                    <td><strong>{{ $event->event_label }}</strong></td>
                     <td>
-                        <strong>{{ $event->event_label }}</strong>
-                        <div class="muted small"><code>{{ $event->event }}</code></div>
+                        <div>{{ $row['actor_name'] ?? ($event->user?->name ?? 'Sistem / CLI') }}</div>
+                        <div class="muted small">{{ $row['actor_meta'] ?? '—' }}</div>
                     </td>
-                    <td>{{ $event->user?->name ?? 'Sistem / CLI' }}<div class="muted small">{{ $event->user?->email ?? '—' }}</div></td>
-                    <td class="small">{{ class_basename($event->subject_type) }} #{{ $event->subject_id }}</td>
                     <td class="small">
-                        @if($event->before)<div class="muted">Sebelum: <code>{{ json_encode($event->before, JSON_UNESCAPED_UNICODE) }}</code></div>@endif
-                        @if($event->after)<div>Sesudah: <code>{{ json_encode($event->after, JSON_UNESCAPED_UNICODE) }}</code></div>@endif
-                        @if(!$event->before && !$event->after)<span class="muted">—</span>@endif
+                        @if(!empty($row['subject_url']))
+                            <a href="{{ $row['subject_url'] }}"><strong>{{ $row['subject_title'] }}</strong></a>
+                        @else
+                            <strong>{{ $row['subject_title'] ?? (class_basename($event->subject_type).' #'.$event->subject_id) }}</strong>
+                        @endif
+                        @if(!empty($row['subject_meta']))
+                            <div class="muted small">{{ $row['subject_meta'] }}</div>
+                        @endif
+                    </td>
+                    <td class="small">
+                        <ul class="audit-changes-list">
+                            @foreach(($row['changes'] ?? ['—']) as $line)
+                                <li>{{ $line }}</li>
+                            @endforeach
+                        </ul>
                     </td>
                 </tr>
             @empty

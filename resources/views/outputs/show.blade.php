@@ -85,7 +85,7 @@
         @elseif(!$canSubmitReport)
             <div class="notice notice-warning">Akun ini tidak berwenang mengirim laporan untuk Keluaran ini. Hak pelaporan hanya dimiliki operator dari Penanggung Jawab.</div>
         @elseif($periods->isEmpty())
-            <div class="notice notice-warning">Belum ada periode pelaporan yang dibuka administrator.</div>
+            <div class="notice notice-warning">Belum ada periode pelaporan terbuka atau jadwal deadline aktif untuk Keluaran ini. Administrator Kemenko perlu membuka periode bulanan dan mengatur deadline Keluaran pada menu Periode Pelaporan terlebih dahulu.</div>
         @else
             @if($changeRequest)<div class="notice notice-warning" style="margin-bottom:14px">Ada laporan sebelumnya yang memerlukan perbaikan. Catatan: {{ $changeRequest->review_note }}</div>@endif
             <form method="POST" enctype="multipart/form-data" action="{{ route('outputs.reports.store', $output) }}#tab-update" class="stack">
@@ -128,10 +128,16 @@
                     <div class="form-group"><label class="form-label" for="obstacles">Hambatan</label><textarea class="form-control" id="obstacles" name="obstacles" rows="3">{{ old('obstacles', $draft?->obstacles ?? $changeRequest?->obstacles) }}</textarea></div>
                     <div class="form-group"><label class="form-label" for="follow_up">Tindak lanjut</label><textarea class="form-control" id="follow_up" name="follow_up" rows="3">{{ old('follow_up', $draft?->follow_up ?? $changeRequest?->follow_up) }}</textarea></div>
                 </div>
-                <div class="form-group">
-                    <label class="form-label" for="inline-evidence">Lampirkan bukti dukung (opsional saat draf, wajib ada saat pengajuan final)</label>
-                    <input class="form-control" id="inline-evidence" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png">
-                    <span class="form-hint">Batas 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG. Anda juga dapat mengelola beberapa berkas bukti pada tab Bukti Dukung.</span>
+                <div class="form-grid form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="inline-evidence">Lampirkan bukti dukung (opsional saat draf, wajib ada saat pengajuan final)</label>
+                        <input class="form-control" id="inline-evidence" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png">
+                        <span class="form-hint">Batas 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG. Anda juga dapat mengelola beberapa berkas bukti pada tab Bukti Dukung.</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="inline-evidence-description">Keterangan bukti dukung (opsional)</label>
+                        <input class="form-control" id="inline-evidence-description" type="text" name="evidence_description" maxlength="1000" value="{{ old('evidence_description') }}" placeholder="Contoh: Notulen rapat koordinasi / SK / foto dokumentasi">
+                    </div>
                 </div>
                 <div class="row">
                     <button class="btn btn-secondary" type="submit" name="action" value="draft">Simpan Draf</button>
@@ -148,26 +154,67 @@
         <div class="card-header"><h2 class="section-title" style="margin:0">Bukti Dukung</h2></div>
         <div class="card-body stack">
             @if($draft && $canSubmitReport)
-                <form method="POST" enctype="multipart/form-data" action="{{ route('reports.evidence.store', $draft) }}#tab-bukti" class="row">
+                <form method="POST" enctype="multipart/form-data" action="{{ route('reports.evidence.store', $draft) }}#tab-bukti" class="stack">
                     @csrf
                     <input type="hidden" name="_tab" value="tab-bukti">
-                    <input class="form-control" style="max-width:380px" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png" required>
-                    <button class="btn btn-primary" type="submit">Unggah ke Draf</button>
+                    <div class="form-grid form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="bukti-file-draft">Berkas bukti dukung</label>
+                            <input class="form-control" id="bukti-file-draft" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bukti-desc-draft">Keterangan bukti dukung</label>
+                            <input class="form-control" id="bukti-desc-draft" type="text" name="description" maxlength="1000" value="{{ old('description') }}" placeholder="Contoh: SK Tim / Notulen Rapat / Dokumentasi Kegiatan">
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" type="submit">Unggah ke Draf</button>
+                    </div>
                 </form>
                 <p class="form-hint">Batas 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG. Bukti baru wajib diunggah untuk setiap pengiriman dan tidak dapat dihapus setelah dikirim.</p>
+            @elseif($canSubmitReport && $periods->isNotEmpty())
+                <form method="POST" enctype="multipart/form-data" action="{{ route('outputs.evidence.store', $output) }}#tab-bukti" class="stack">
+                    @csrf
+                    <input type="hidden" name="_tab" value="tab-bukti">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="bukti-period">Periode pelaporan</label>
+                            <select class="form-control" id="bukti-period" name="reporting_period_id" required>
+                                @foreach($periods as $period)
+                                    <option value="{{ $period->id }}">{{ $period->name }} {{ $period->year }} · deadline {{ $schedules->get($period->id)?->due_at?->format('d/m/Y H:i') ?? '—' }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bukti-file-new">Berkas bukti dukung</label>
+                            <input class="form-control" id="bukti-file-new" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bukti-desc-new">Keterangan bukti dukung</label>
+                            <input class="form-control" id="bukti-desc-new" type="text" name="description" maxlength="1000" value="{{ old('description') }}" placeholder="Contoh: SK Tim / Notulen Rapat / Dokumentasi">
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" type="submit">Unggah Bukti Dukung</button>
+                    </div>
+                </form>
+                <p class="form-hint">Batas 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG. Mengunggah bukti di sini akan otomatis menyiapkan draf laporan pada periode terpilih.</p>
             @elseif($canSubmitReport)
-                <div class="notice">Simpan draf laporan pada tab Update Progress terlebih dahulu (atau unggah langsung dari form Update Progress) untuk menambahkan bukti dukung.</div>
+                <div class="notice notice-warning">Menu unggah bukti dukung aktif setelah Administrator Kemenko membuka periode pelaporan bulanan dan mengatur jadwal deadline untuk Keluaran ini.</div>
             @endif
             @php($hasEvidence = $reports->contains(fn($report) => $report->evidence->isNotEmpty()))
             @if(!$hasEvidence)<p class="muted">Belum ada bukti dukung yang diunggah.</p>@endif
             @foreach($reports as $report)
                 @if(auth()->user()->isAdmin() && in_array($report->status, ['draft', 'changes_requested'], true))
-                    <form method="POST" enctype="multipart/form-data" action="{{ route('reports.evidence.store', $report) }}#tab-bukti" class="row">
+                    <form method="POST" enctype="multipart/form-data" action="{{ route('reports.evidence.store', $report) }}#tab-bukti" class="stack" style="padding:12px;background:#F8FAFC;border:1px solid var(--border);border-radius:10px">
                         @csrf
                         <input type="hidden" name="_tab" value="tab-bukti">
                         <span class="small"><strong>{{ $report->institution?->name ?? 'PJ belum teridentifikasi' }}</strong> · kelola bukti draf/revisi</span>
-                        <input class="form-control" style="max-width:380px" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png" required>
-                        <button class="btn btn-primary btn-sm" type="submit">Unggah bukti</button>
+                        <div class="form-grid form-grid-2">
+                            <input class="form-control" type="file" name="evidence" accept=".pdf,.docx,.xlsx,.zip,.jpg,.jpeg,.png" required>
+                            <input class="form-control" type="text" name="description" maxlength="1000" placeholder="Keterangan bukti dukung (opsional)">
+                        </div>
+                        <div><button class="btn btn-primary btn-sm" type="submit">Unggah bukti</button></div>
                     </form>
                 @endif
                 @foreach($report->evidence as $evidence)
@@ -178,7 +225,10 @@
                             @if($canPreview)
                                 · <a class="small" href="{{ route('evidence.download', [$evidence, 'preview' => 1]) }}" target="_blank" rel="noopener">Pratinjau</a>
                             @endif
-                            <div class="muted small">{{ $report->reportingPeriod->name }} {{ $report->reportingPeriod->year }} · {{ $report->institution?->name ?? 'PJ lama belum teridentifikasi' }} · {{ $evidence->uploader->name }} · {{ number_format($evidence->size_bytes / 1048576, 2) }} MB</div>
+                            @if($evidence->description)
+                                <div class="small" style="margin-top:3px;color:var(--text-primary)"><strong>Keterangan:</strong> {{ $evidence->description }}</div>
+                            @endif
+                            <div class="muted small" style="margin-top:2px">{{ $report->reportingPeriod->name }} {{ $report->reportingPeriod->year }} · {{ $report->institution?->name ?? 'PJ lama belum teridentifikasi' }} · {{ $evidence->uploader->name }} · {{ number_format($evidence->size_bytes / 1048576, 2) }} MB</div>
                         </div>
                         @if(in_array($report->status, ['draft', 'changes_requested'], true) && $evidence->submission_id === null && ($evidence->uploaded_by === auth()->id() || auth()->user()->isAdmin()))
                             <form method="POST" action="{{ route('evidence.destroy', $evidence) }}#tab-bukti" onsubmit="return confirm('Hapus bukti pada draf ini?')">@csrf @method('DELETE')<input type="hidden" name="_tab" value="tab-bukti"><button class="btn btn-danger btn-sm">Hapus</button></form>

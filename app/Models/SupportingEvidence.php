@@ -12,6 +12,7 @@ class SupportingEvidence extends Model
         'submission_id',
         'uploaded_by',
         'original_name',
+        'description',
         'disk',
         'path',
         'mime_type',

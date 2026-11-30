@@ -40,9 +40,14 @@ class AuditEvent extends Model
             'period.bulk_schedule_changed' => 'Deadline Keluaran diatur massal',
             'user.created' => 'Akun pengguna dibuat',
             'user.status_changed' => 'Status akun diubah',
+            'user.password_reset' => 'Kata sandi akun direset',
             'user.password_reset_manually' => 'Password sementara ditetapkan',
             'user.admin_password_reset' => 'Password admin direset',
+            'user.operator_credentials_issued' => 'Kredensial operator diterbitkan',
             'user.operator_accounts_synced' => 'Akun operator PJ disinkronkan',
+            'user.operator_created_from_responsibility' => 'Akun operator PJ dibuat',
+            'user.operator_login_normalized' => 'ID login operator diseragamkan',
+            'user.operator_account_checked' => 'Akun operator PJ diperiksa',
             default => str_replace(['report.', 'output.', 'period.', 'user.', 'evidence.', '_'], ['', '', '', '', '', ' '], $this->event),
         };
     }

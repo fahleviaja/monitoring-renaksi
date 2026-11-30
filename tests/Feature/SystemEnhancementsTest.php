@@ -156,7 +156,30 @@ class SystemEnhancementsTest extends TestCase
         $this->get(route('admin.audit-logs'))
             ->assertOk()
             ->assertSee('Deadline Keluaran diatur massal')
-            ->assertSee('Periode pelaporan dihapus');
+            ->assertSee('Periode pelaporan dihapus')
+            ->assertDontSee('"credentials_ready"')
+            ->assertDontSee('"institution_id"');
+
+        $kemenhub = Institution::query()->where('name', 'Kementerian Perhubungan')->first();
+        if ($kemenhub) {
+            \App\Models\AuditEvent::create([
+                'user_id' => $admin->id,
+                'event' => 'user.operator_credentials_issued',
+                'subject_type' => User::class,
+                'subject_id' => 99999,
+                'before' => ['credentials_ready' => false],
+                'after' => ['institution_id' => $kemenhub->id, 'is_active' => true, 'credentials_ready' => true],
+            ]);
+
+            $this->get(route('admin.audit-logs'))
+                ->assertOk()
+                ->assertSee('Kredensial operator diterbitkan')
+                ->assertSee('Kementerian Perhubungan')
+                ->assertSee('Status akun: Aktif')
+                ->assertDontSee('credentials_ready')
+                ->assertDontSee('institution_id')
+                ->assertDontSee('User #99999');
+        }
 
         $this->get(route('informasi'))
             ->assertOk()
@@ -214,6 +237,43 @@ class SystemEnhancementsTest extends TestCase
             'credentials_ready' => true,
             'initial_credentials_issued' => true,
         ]);
+    }
+
+    public function test_operator_can_upload_evidence_with_description_directly_from_bukti_tab(): void
+    {
+        Storage::fake('local');
+        [$output, $institution] = $this->makeOutputWithInstitution('Keluaran Bukti Langsung');
+        $admin = $this->makeAdmin();
+        $operator = $this->makeOperator($institution, 'bukti-langsung');
+        $period = $this->makePeriod($admin, 6);
+        $this->makeSchedule($output, $period);
+
+        $this->actingAs($operator)
+            ->get(route('outputs.show', $output))
+            ->assertOk()
+            ->assertSee('Unggah Bukti Dukung')
+            ->assertSee('Keterangan bukti dukung');
+
+        $this->actingAs($operator)->post(route('outputs.evidence.store', $output), [
+            'reporting_period_id' => $period->id,
+            'evidence' => UploadedFile::fake()->create('sk-tim.pdf', 120, 'application/pdf'),
+            'description' => 'SK Tim Koordinasi Logistik',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('supporting_evidence', [
+            'original_name' => 'sk-tim.pdf',
+            'description' => 'SK Tim Koordinasi Logistik',
+        ]);
+
+        $this->actingAs($operator)
+            ->get(route('outputs.show', $output))
+            ->assertOk()
+            ->assertSee('SK Tim Koordinasi Logistik');
+
+        $this->actingAs($admin)
+            ->get(route('admin.audit-logs'))
+            ->assertOk()
+            ->assertSee('Keterangan: SK Tim Koordinasi Logistik');
     }
 
     private function makeOutputWithInstitution(string $name): array

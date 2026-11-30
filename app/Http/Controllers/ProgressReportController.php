@@ -33,6 +33,7 @@ class ProgressReportController extends Controller
             'follow_up' => ['nullable', 'string', 'max:10000'],
             'action' => ['required', 'in:draft,submit'],
             'evidence' => ['nullable', 'file', 'mimes:pdf,docx,xlsx,zip,jpg,jpeg,png', 'max:25600'],
+            'evidence_description' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $period = ReportingPeriod::findOrFail($data['reporting_period_id']);
@@ -98,10 +99,15 @@ class ProgressReportController extends Controller
                 $report->save();
 
                 if ($uploadedFile && $uploadedPath) {
+                    $evidenceDescription = isset($data['evidence_description']) ? trim((string) $data['evidence_description']) : null;
+                    if ($evidenceDescription === '') {
+                        $evidenceDescription = null;
+                    }
                     $evidence = $report->evidence()->create([
                         'submission_id' => null,
                         'uploaded_by' => auth()->id(),
                         'original_name' => $uploadedFile->getClientOriginalName(),
+                        'description' => $evidenceDescription,
                         'disk' => 'local',
                         'path' => $uploadedPath,
                         'mime_type' => $uploadedFile->getMimeType() ?: 'application/octet-stream',
@@ -112,7 +118,11 @@ class ProgressReportController extends Controller
                         'event' => 'evidence.uploaded',
                         'subject_type' => \App\Models\SupportingEvidence::class,
                         'subject_id' => $evidence->id,
-                        'after' => ['progress_report_id' => $report->id, 'original_name' => $evidence->original_name],
+                        'after' => array_filter([
+                            'progress_report_id' => $report->id,
+                            'original_name' => $evidence->original_name,
+                            'description' => $evidenceDescription,
+                        ], fn ($v) => $v !== null),
                     ]);
                 }
 
