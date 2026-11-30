@@ -1,0 +1,33 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use App\Models\Institution;
+use App\Models\User;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $this->call(PerpresMasterSeeder::class);
+
+        $email = env('RENASKI_ADMIN_EMAIL');
+        $password = env('RENASKI_ADMIN_PASSWORD');
+
+        if ($email && $password) {
+            User::updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => env('RENASKI_ADMIN_NAME', 'Administrator Kemenko'),
+                    'password' => $password,
+                    'role' => 'admin',
+                    'institution_id' => Institution::firstOrCreate([
+                        'name' => 'Kementerian Koordinator Bidang Perekonomian',
+                    ])->id,
+                    'is_active' => true,
+                ],
+            );
+        }
+    }
+}

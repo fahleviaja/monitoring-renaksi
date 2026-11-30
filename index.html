@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Sistem Monitoring Rencana Aksi Perpres 41 Tahun 2026</title>
+  <meta name="description" content="Halaman login Sistem Monitoring Rencana Aksi Perpres 41 Tahun 2026 — Kementerian Koordinator Bidang Perekonomian Republik Indonesia">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0D2B4B 0%, #1D4E89 50%, #2563AB 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Background pattern */
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 80%, rgba(49,132,219,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* Geometric decoration */
+    body::after {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 50%;
+      top: -200px;
+      right: -200px;
+      pointer-events: none;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 1;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    /* Header section */
+    .login-header {
+      background: linear-gradient(135deg, #12345A 0%, #1D4E89 100%);
+      padding: 32px 32px 28px;
+      text-align: center;
+      position: relative;
+    }
+
+    .login-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 20px;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+    }
+
+    .login-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .login-logo-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .login-logo-text {
+      text-align: left;
+    }
+
+    .login-ministry {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.95);
+      line-height: 1.3;
+    }
+
+    .login-ministry-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 2px;
+    }
+
+    .login-system-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      margin-top: 4px;
+    }
+
+    .login-system-sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.65);
+      margin-top: 4px;
+    }
+
+    /* Form section */
+    .login-form-wrap {
+      padding: 28px 32px 32px;
+    }
+
+    .login-form-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .login-form-title::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: var(--accent-blue);
+      border-radius: 2px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .login-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .login-input-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 11px 12px 11px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--surface);
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    .login-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(49,132,219,0.12);
+    }
+
+    .login-input::placeholder { color: var(--text-muted); }
+
+    .pw-toggle {
+      position: absolute;
+      right: 12px;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      background: none;
+      border: none;
+      padding: 2px;
+      transition: color 0.2s;
+    }
+
+    .pw-toggle:hover { color: var(--text-primary); }
+
+    .login-forgot {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      color: var(--accent-blue);
+      margin-top: 6px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .login-forgot:hover { text-decoration: underline; }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #1D4E89, #3184DB);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-btn:hover {
+      background: linear-gradient(135deg, #12345A, #1D4E89);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(29,78,137,0.4);
+    }
+
+    .login-btn:active { transform: translateY(0); }
+
+    /* Demo login section */
+    .demo-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .demo-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+      font-family: var(--font-family);
+    }
+
+    .demo-btn:hover {
+      border-color: var(--accent-blue);
+      background: var(--light-blue);
+    }
+
+    .demo-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .demo-info { flex: 1; min-width: 0; }
+
+    .demo-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .demo-role {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Error state */
+    .login-error {
+      background: var(--danger-bg);
+      border: 1px solid #FCA5A5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--danger);
+      margin-bottom: 14px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .login-error.visible { display: flex; }
+
+    /* Footer */
+    .login-footer {
+      text-align: center;
+      padding: 12px 20px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+    }
+
+    /* Simulation disclaimer */
+    .sim-notice {
+      background: rgba(254,243,199,0.15);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 10px;
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      margin: 0 32px 16px;
+    }
+
+    @media (max-width: 480px) {
+      .login-container { padding: 16px; }
+      .login-header { padding: 24px 20px 24px; }
+      .login-form-wrap { padding: 20px 20px 24px; }
+      .demo-grid { grid-template-columns: 1fr; }
+      .sim-notice { margin: 0 20px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <!-- Header -->
+      <div class="login-header">
+        <div class="login-logo-wrap">
+          <div class="login-logo-circle">K</div>
+          <div class="login-logo-text">
+            <div class="login-ministry">Kementerian Koordinator</div>
+            <div class="login-ministry">Bidang Perekonomian</div>
+            <div class="login-ministry-sub">Republik Indonesia</div>
+          </div>
+        </div>
+        <div class="login-system-title">Sistem Monitoring Rencana Aksi</div>
+        <div class="login-system-sub">Peraturan Presiden Nomor 41 Tahun 2026</div>
+      </div>
+
+      <!-- Sim notice inside card but outside header -->
+      <div class="sim-notice" style="margin:14px 20px 0;background:#FEF3C7;border-color:#FDE68A;color:#92400E;border-radius:8px;padding:7px 10px;font-size:10px;text-align:center;">
+        ⚠️ DATA SIMULASI — Bukan data resmi Rencana Aksi Perpres 41 Tahun 2026
+      </div>
+
+      <!-- Form -->
+      <div class="login-form-wrap">
+        <div class="login-form-title">Masuk ke Sistem</div>
+
+        <div class="login-error" id="loginError">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="loginErrorMsg">Username atau password tidak valid.</span>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input type="text" id="username" class="login-input" placeholder="Masukkan username Anda" autocomplete="username" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input type="password" id="password" class="login-input" placeholder="Masukkan password Anda" autocomplete="current-password" required>
+              <button type="button" class="pw-toggle" id="pwToggle" onclick="togglePassword()" title="Tampilkan/sembunyikan password">
+                <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <a href="#" class="login-forgot" onclick="handleForgot(event)">Lupa password?</a>
+          </div>
+
+          <button type="submit" class="login-btn" id="loginBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Masuk ke Sistem
+          </button>
+        </form>
+
+        <!-- Demo login -->
+        <div class="demo-section">
+          <div class="demo-label">🎭 Demo Login — Pilih Role</div>
+          <div class="demo-grid" id="demoGrid"></div>
+          <div style="font-size:10px;color:var(--text-muted);text-align:center;margin-top:10px">
+            Kredensial manual: <code style="background:var(--bg);padding:2px 4px;border-radius:4px">admin.kemenko</code> / <code style="background:var(--bg);padding:2px 4px;border-radius:4px">admin123</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-footer">
+      © 2026 Kementerian Koordinator Bidang Perekonomian Republik Indonesia
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script>
+    // Redirect if already logged in
+    const existingUser = sessionStorage.getItem('currentUserId');
+    if (existingUser) {
+      window.location.href = 'dashboard.html';
+    }
+
+    // Render demo buttons
+    function renderDemoButtons() {
+      const grid = document.getElementById('demoGrid');
+      grid.innerHTML = USERS.map(u => `
+        <button class="demo-btn" onclick="demoLogin('${u.id}')">
+          <div class="demo-avatar" style="background:${u.roleCode === 'admin' ? '#1D4E89' : '#3184DB'}">${u.avatar}</div>
+          <div class="demo-info">
+            <div class="demo-name">${u.role}</div>
+            <div class="demo-role">${u.kl || 'Kemenko Perekonomian'}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function demoLogin(userId) {
+      const user = USERS.find(u => u.id === userId);
+      if (!user) return;
+      sessionStorage.setItem('currentUserId', userId);
+      showLoginLoading();
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 800);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('loginError');
+
+      errorEl.classList.remove('visible');
+
+      const user = USERS.find(u => u.username === username && u.password === password);
+      if (user) {
+        sessionStorage.setItem('currentUserId', user.id);
+        showLoginLoading();
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 800);
+      } else {
+        errorEl.classList.add('visible');
+        document.getElementById('loginErrorMsg').textContent = 'Username atau password tidak valid. Gunakan tombol Demo Login di bawah.';
+        document.getElementById('password').value = '';
+      }
+    }
+
+    function showLoginLoading() {
+      const btn = document.getElementById('loginBtn');
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg> Memproses...`;
+      btn.disabled = true;
+      btn.style.opacity = '0.8';
+    }
+
+    function togglePassword() {
+      const pw = document.getElementById('password');
+      const icon = document.getElementById('eyeIcon');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+      } else {
+        pw.type = 'password';
+        icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+      }
+    }
+
+    function handleForgot(e) {
+      e.preventDefault();
+      alert('Fitur lupa password tidak tersedia pada mode simulasi.\n\nGunakan tombol Demo Login untuk masuk ke sistem.');
+    }
+
+    renderDemoButtons();
+  </script>
+</body>
+</html>

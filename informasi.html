@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informasi — Sistem Monitoring Rencana Aksi Perpres 41 Tahun 2026</title>
+  <meta name="description" content="Pusat informasi, pengumuman, pedoman, dan dokumen Rencana Aksi Perpres 41 Tahun 2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <style>
+    /* Featured card */
+    .featured-card {
+      background: linear-gradient(135deg, #12345A 0%, #1D4E89 60%, #3184DB 100%);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .featured-card:hover { transform: translateY(-2px); }
+
+    .featured-card::before {
+      content: '';
+      position: absolute;
+      right: -50px;
+      top: -50px;
+      width: 240px;
+      height: 240px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+
+    .featured-badge {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      border: 1px solid rgba(255,255,255,0.3);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .featured-content { flex: 1; position: relative; z-index: 1; }
+
+    .featured-kategori {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .featured-kat-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.12);
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+
+    .featured-date {
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+    }
+
+    .featured-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .featured-ringkasan {
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .featured-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      font-family: var(--font-family);
+    }
+
+    .featured-cta:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateX(3px);
+    }
+
+    /* Category filter tabs */
+    .cat-filter {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .cat-btn {
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      font-family: var(--font-family);
+    }
+
+    .cat-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .cat-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* Article cards grid */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .article-card:hover {
+      border-color: var(--accent-blue);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .article-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .article-category {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+
+    .cat-pengumuman { background: var(--light-blue); color: var(--primary-blue); }
+    .cat-pedoman    { background: #EDE9FE; color: #7C3AED; }
+    .cat-laporan    { background: var(--success-bg); color: #15803d; }
+    .cat-regulasi   { background: var(--warning-bg); color: #B45309; }
+    .cat-umum       { background: #F1F5F9; color: var(--text-secondary); }
+
+    .article-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .article-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .article-excerpt {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .article-read-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      transition: gap 0.2s;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: var(--font-family);
+    }
+
+    .article-card:hover .article-read-more { gap: 8px; }
+
+    /* Timeline section */
+    .timeline-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: stretch;
+      padding: 20px;
+      gap: 0;
+    }
+
+    .timeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+    }
+
+    .timeline-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 16px;
+      left: calc(50% + 16px);
+      right: calc(-50% + 16px);
+      height: 2px;
+      background: var(--border);
+    }
+
+    .timeline-step.done::after   { background: var(--success); }
+    .timeline-step.active::after { background: linear-gradient(90deg, var(--accent-blue), var(--border)); }
+
+    .timeline-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      border: 2px solid;
+    }
+
+    .timeline-step.done   .timeline-circle { background: var(--success); border-color: var(--success); }
+    .timeline-step.active .timeline-circle { background: var(--accent-blue); border-color: var(--accent-blue); box-shadow: 0 0 0 4px rgba(49,132,219,0.2); }
+    .timeline-step.akan   .timeline-circle { background: var(--surface); border-color: var(--border); color: var(--text-muted); }
+
+    .timeline-info {
+      text-align: center;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+
+    .timeline-periode {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .timeline-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .timeline-tgl {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-top: 3px;
+    }
+
+    /* Document list */
+    .doc-list { }
+
+    .doc-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    .doc-item:last-child { border-bottom: none; }
+    .doc-item:hover { background: var(--bg); }
+
+    .doc-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .doc-info { flex: 1; }
+
+    .doc-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .doc-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .doc-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg);
+      cursor: pointer;
+      font-family: var(--font-family);
+      transition: all 0.2s;
+    }
+
+    .doc-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      background: var(--light-blue);
+    }
+
+    /* Modal detail */
+    .modal-kategori {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 10px;
+    }
+
+    .modal-detail-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .modal-detail-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-detail-isi {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    @media (max-width: 768px) {
+      .articles-grid { grid-template-columns: 1fr; }
+      .timeline-row { overflow-x: auto; gap: 0; }
+      .timeline-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="sidebarContainer"></div>
+<div id="topbarContainer"></div>
+
+<main class="main-content">
+  <!-- Sim Banner -->
+  <div class="simulation-banner mb-md">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>DATA SIMULASI — Bukan data resmi Rencana Aksi Perpres 41 Tahun 2026.</span>
+  </div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">Pusat Informasi</h1>
+    <p class="page-subtitle">Pengumuman, pedoman, regulasi, dan dokumen terkait Rencana Aksi Perpres 41 Tahun 2026</p>
+  </div>
+
+  <!-- Featured Announcement -->
+  <div class="featured-card" id="featuredCard" onclick="openInfoModal('info-1')">
+    <div class="featured-content">
+      <div class="featured-kategori">
+        <span class="featured-kat-badge">📢 Pengumuman</span>
+        <span class="featured-date">15 November 2026</span>
+      </div>
+      <div class="featured-title">Pembukaan Periode Pelaporan Rencana Aksi Triwulan IV Tahun 2026</div>
+      <div class="featured-ringkasan">Periode pelaporan progres Rencana Aksi Perpres 41 Tahun 2026 untuk Triwulan IV (Oktober–Desember 2026) telah resmi dibuka. Batas akhir pelaporan adalah 31 Desember 2026.</div>
+      <button class="featured-cta">
+        Baca Selengkapnya
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Category Filter -->
+  <div class="cat-filter" id="catFilter">
+    <button class="cat-btn active" data-cat="all">Semua</button>
+    <button class="cat-btn" data-cat="Pengumuman">📢 Pengumuman</button>
+    <button class="cat-btn" data-cat="Pedoman">📖 Pedoman</button>
+    <button class="cat-btn" data-cat="Laporan">📊 Laporan</button>
+    <button class="cat-btn" data-cat="Regulasi">⚖️ Regulasi</button>
+  </div>
+
+  <!-- Articles Grid -->
+  <div class="articles-grid" id="articlesGrid"></div>
+
+  <!-- Timeline Section -->
+  <div class="timeline-section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">📅 Timeline Monitoring</div>
+        <div class="section-sub">Jadwal periode pelaporan dan evaluasi</div>
+      </div>
+    </div>
+    <div class="timeline-row" id="timelineRow"></div>
+  </div>
+
+  <!-- Documents Section -->
+  <div class="timeline-section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">📁 Dokumen Referensi</div>
+        <div class="section-sub">Unduh dokumen resmi terkait Perpres 41 Tahun 2026</div>
+      </div>
+    </div>
+    <div class="doc-list" id="docList"></div>
+  </div>
+</main>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Detail Informasi</span>
+      <button class="modal-close" onclick="closeModal('infoModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('infoModal')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/sidebar.js"></script>
+<script>
+  if (!requireAuth()) {}
+
+  renderSidebar('informasi');
+  renderTopbar('Informasi', [
+    { label: 'Home', href: 'dashboard.html' },
+    { label: 'Informasi' }
+  ]);
+
+  // Category colors
+  const catClass = {
+    'Pengumuman': 'cat-pengumuman',
+    'Pedoman': 'cat-pedoman',
+    'Laporan': 'cat-laporan',
+    'Regulasi': 'cat-regulasi',
+    'Umum': 'cat-umum',
+  };
+
+  // ---- Render Articles ----
+  function renderArticles(filter = 'all') {
+    const data = filter === 'all' ? INFORMASI_DATA : INFORMASI_DATA.filter(i => i.kategori === filter);
+    document.getElementById('articlesGrid').innerHTML = data.map(info => `
+      <div class="article-card" onclick="openInfoModal('${info.id}')">
+        <div class="article-card-header">
+          <span class="article-category ${catClass[info.kategori] || 'cat-umum'}">${info.kategori}</span>
+          <span class="article-date">${formatDate(info.tanggal)}</span>
+        </div>
+        <div class="article-title">${info.judul}</div>
+        <div class="article-excerpt">${info.ringkasan}</div>
+        <button class="article-read-more">
+          Baca Selengkapnya
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    `).join('') || '<div class="empty-state" style="grid-column:1/-1"><p style="color:var(--text-muted)">Tidak ada informasi untuk kategori ini.</p></div>';
+  }
+
+  // ---- Category Filter ----
+  document.getElementById('catFilter').addEventListener('click', (e) => {
+    const btn = e.target.closest('.cat-btn');
+    if (!btn) return;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderArticles(btn.dataset.cat);
+  });
+
+  // ---- Open Info Modal ----
+  function openInfoModal(id) {
+    const info = INFORMASI_DATA.find(i => i.id === id);
+    if (!info) return;
+
+    document.getElementById('modalTitle').textContent = info.judul;
+    document.getElementById('modalBody').innerHTML = `
+      <span class="modal-kategori ${catClass[info.kategori] || 'cat-umum'}">${info.kategori}</span>
+      <div class="modal-detail-title">${info.judul}</div>
+      <div class="modal-detail-date">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        ${formatDate(info.tanggal)}
+      </div>
+      <div class="modal-detail-isi">${info.isi}</div>
+    `;
+    openModal('infoModal');
+  }
+
+  // ---- Timeline ----
+  document.getElementById('timelineRow').innerHTML = TIMELINE_DATA.map((t, i) => `
+    <div class="timeline-step ${t.status}">
+      <div class="timeline-circle">
+        ${t.status === 'selesai' ? '✓' : t.status === 'aktif' ? '▶' : (i + 1)}
+      </div>
+      <div class="timeline-info">
+        <div class="timeline-periode">${t.periode}</div>
+        <div class="timeline-label">${t.label}</div>
+        <div class="timeline-tgl">${t.tanggal}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // ---- Documents ----
+  const documents = [
+    { icon: '📜', name: 'Perpres Nomor 41 Tahun 2026', meta: 'PDF • 2.1 MB • Ditetapkan 15 Jan 2026', color: '#FEF3C7' },
+    { icon: '📋', name: 'Panduan Teknis Penggunaan SiMonev', meta: 'PDF • 4.3 MB • Diterbitkan 10 Nov 2026', color: '#E9F2FB' },
+    { icon: '📊', name: 'Laporan Rekapitulasi Triwulan III 2026', meta: 'PDF • 1.8 MB • Diterbitkan 1 Nov 2026', color: '#DCFCE7' },
+    { icon: '📝', name: 'Formulir Penunjukan Operator K/L', meta: 'DOCX • 320 KB • Diterbitkan 10 Feb 2026', color: '#EDE9FE' },
+    { icon: '📅', name: 'Jadwal dan Timeline Monitoring 2026–2027', meta: 'PDF • 650 KB • Diterbitkan 1 Mar 2026', color: '#FEE2E2' },
+  ];
+
+  document.getElementById('docList').innerHTML = documents.map(doc => `
+    <div class="doc-item">
+      <div class="doc-icon" style="background:${doc.color}">${doc.icon}</div>
+      <div class="doc-info">
+        <div class="doc-name">${doc.name}</div>
+        <div class="doc-meta">${doc.meta}</div>
+      </div>
+      <button class="doc-btn" onclick="handleDownload('${doc.name}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Unduh
+      </button>
+    </div>
+  `).join('');
+
+  function handleDownload(name) {
+    showToast(`Mengunduh: ${name} (Simulasi)`, 'info');
+  }
+
+  // Initial render
+  renderArticles();
+</script>
+</body>
+</html>

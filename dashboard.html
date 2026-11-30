@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Sistem Monitoring Rencana Aksi Perpres 41 Tahun 2026</title>
+  <meta name="description" content="Dashboard monitoring pelaksanaan Rencana Aksi Perpres 41 Tahun 2026 secara terintegrasi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <style>
+    /* ---- KPI Cards ---- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .kpi-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .kpi-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .kpi-trend {
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 8px;
+    }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .kpi-navy::after   { background: var(--primary-navy); }
+    .kpi-blue::after   { background: var(--accent-blue); }
+    .kpi-success::after{ background: var(--success); }
+    .kpi-warning::after{ background: var(--warning); }
+    .kpi-danger::after { background: var(--danger); }
+    .kpi-info::after   { background: #0EA5E9; }
+    .kpi-purple::after { background: #7C3AED; }
+
+    /* ---- Charts Grid ---- */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .chart-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .chart-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chart-body {
+      padding: 16px 18px;
+    }
+
+    /* Horizontal bar chart */
+    .hbar-item {
+      margin-bottom: 14px;
+    }
+
+    .hbar-item:last-child { margin-bottom: 0; }
+
+    .hbar-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .hbar-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .hbar-value {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hbar-track {
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s ease;
+    }
+
+    /* Donut chart */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .donut-svg-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+    }
+
+    .donut-center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-pct {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .donut-pct-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .donut-legend {
+      width: 100%;
+    }
+
+    .donut-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 12px;
+    }
+
+    .donut-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .donut-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .donut-legend-count {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* KL bar chart */
+    .vbar-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 160px;
+      padding: 0 4px;
+    }
+
+    .vbar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      gap: 4px;
+    }
+
+    .vbar-pct {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .vbar-bar-wrap {
+      width: 100%;
+      background: #E2E8F0;
+      border-radius: 4px 4px 0 0;
+      display: flex;
+      align-items: flex-end;
+      flex: 1;
+      max-height: 140px;
+    }
+
+    .vbar-bar {
+      width: 100%;
+      background: linear-gradient(180deg, var(--accent-blue), var(--primary-blue));
+      border-radius: 4px 4px 0 0;
+      transition: height 1s ease;
+      min-height: 4px;
+    }
+
+    .vbar-name {
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.2;
+    }
+
+    /* ---- Recent Activity Table ---- */
+    .activity-section {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* ---- Quick Actions ---- */
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .quick-action-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      border: 1.5px solid;
+    }
+
+    .qa-primary {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    .qa-primary:hover {
+      background: var(--primary-blue);
+      border-color: var(--primary-blue);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(49,132,219,0.3);
+    }
+
+    .qa-secondary {
+      background: var(--surface);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    .qa-secondary:hover {
+      background: var(--light-blue);
+    }
+
+    /* ---- Welcome Banner ---- */
+    .welcome-banner {
+      background: linear-gradient(135deg, #12345A 0%, #1D4E89 60%, #3184DB 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-banner::before {
+      content: '';
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 200px;
+      height: 200px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+
+    .welcome-banner::after {
+      content: '';
+      position: absolute;
+      right: 60px;
+      bottom: -60px;
+      width: 160px;
+      height: 160px;
+      border: 2px solid rgba(255,255,255,0.05);
+      border-radius: 50%;
+    }
+
+    .welcome-left { position: relative; z-index: 1; }
+
+    .welcome-greeting {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.65);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .welcome-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .welcome-subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .welcome-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Summary card in welcome area */
+    .welcome-stat {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 80px;
+    }
+
+    .welcome-stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .welcome-stat-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 3px;
+    }
+
+    /* Sidebar info widget */
+    .info-widget {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .info-widget-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .info-widget-body { padding: 10px; }
+
+    .info-widget-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .info-widget-item:hover { background: var(--bg); }
+
+    .info-widget-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--light-blue);
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .info-widget-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .info-widget-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr 1fr; }
+      .charts-grid .chart-card:last-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 1024px) {
+      .activity-section { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .charts-grid .chart-card:last-child { grid-column: auto; }
+      .welcome-right { display: none; }
+      .quick-actions { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .kpi-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar Container -->
+<div id="sidebarContainer"></div>
+
+<!-- Topbar Container -->
+<div id="topbarContainer"></div>
+
+<!-- Main Content -->
+<main class="main-content" id="mainContent">
+
+  <!-- Simulation Banner -->
+  <div class="simulation-banner mb-md">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>DATA SIMULASI — Bukan data resmi Rencana Aksi Perpres 41 Tahun 2026.</span>
+  </div>
+
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <div class="welcome-left">
+      <div class="welcome-greeting" id="welcomeGreeting">Selamat Datang</div>
+      <div class="welcome-title">Sistem Monitoring Rencana Aksi<br>Perpres 41 Tahun 2026</div>
+      <div class="welcome-subtitle">Dashboard monitoring pelaksanaan Rencana Aksi secara terintegrasi</div>
+      <div class="quick-actions mt-md">
+        <a href="monev.html" class="quick-action-btn qa-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+          Lihat Monev
+        </a>
+        <a href="informasi.html" class="quick-action-btn qa-secondary" style="border-color:rgba(255,255,255,0.4);color:#fff;background:rgba(255,255,255,0.1)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          Lihat Informasi
+        </a>
+      </div>
+    </div>
+    <div class="welcome-right" id="welcomeStats"></div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+    <!-- Horizontal Bar: Progress per Strategi -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Progress per Strategi</div>
+          <div class="chart-sub">Rata-rata capaian per strategi</div>
+        </div>
+      </div>
+      <div class="chart-body" id="strategiChart"></div>
+    </div>
+
+    <!-- Vertical Bar: Progress per K/L -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Progress per K/L</div>
+          <div class="chart-sub">Rata-rata capaian per kementerian</div>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="vbar-wrap" id="klChart"></div>
+      </div>
+    </div>
+
+    <!-- Donut: Status Distribution -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Distribusi Status</div>
+          <div class="chart-sub">Status output saat ini</div>
+        </div>
+      </div>
+      <div class="chart-body">
+        <div class="donut-wrap" id="donutChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activity + Info Widget -->
+  <div class="activity-section">
+    <!-- Activity Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div style="font-size:14px;font-weight:600">Aktivitas Terbaru</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Update progres terakhir</div>
+        </div>
+        <a href="monev.html" class="btn btn-sm btn-outline">Lihat Semua</a>
+      </div>
+      <div class="table-wrap" style="border:none;border-radius:0">
+        <table>
+          <thead>
+            <tr>
+              <th>Output</th>
+              <th>K/L</th>
+              <th>Progres</th>
+              <th>Status</th>
+              <th>Tgl Update</th>
+            </tr>
+          </thead>
+          <tbody id="activityTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Info Widget -->
+    <div class="info-widget">
+      <div class="info-widget-header">📢 Informasi Terbaru</div>
+      <div class="info-widget-body" id="infoWidget"></div>
+      <div style="padding:10px;text-align:center;border-top:1px solid var(--border)">
+        <a href="informasi.html" style="font-size:12px;color:var(--accent-blue)">Lihat semua →</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Toast container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/sidebar.js"></script>
+<script>
+  // ---- Auth Guard ----
+  if (!requireAuth()) { /* redirect handled */ }
+
+  // ---- Render Layout ----
+  renderSidebar('dashboard');
+  renderTopbar('Dashboard', [
+    { label: 'Home', href: 'dashboard.html' },
+    { label: 'Dashboard' }
+  ]);
+
+  // ---- Welcome Greeting ----
+  const hour = new Date().getHours();
+  const greeting = hour < 11 ? 'Selamat Pagi' : hour < 15 ? 'Selamat Siang' : hour < 18 ? 'Selamat Sore' : 'Selamat Malam';
+  document.getElementById('welcomeGreeting').textContent = `${greeting}, ${SESSION.currentUser.name.split(',')[0]}`;
+
+  // ---- Stats ----
+  const currentKlCode = SESSION.isAdmin() ? null : SESSION.currentUser.klCode;
+  const stats = getStats(currentKlCode);
+
+  // Welcome stats
+  document.getElementById('welcomeStats').innerHTML = `
+    <div class="welcome-stat">
+      <div class="welcome-stat-value">${stats.avgProgress}%</div>
+      <div class="welcome-stat-label">Rata-rata Progres</div>
+    </div>
+    <div class="welcome-stat">
+      <div class="welcome-stat-value">${stats.selesai}</div>
+      <div class="welcome-stat-label">Selesai</div>
+    </div>
+    <div class="welcome-stat">
+      <div class="welcome-stat-value">${stats.totalOutput}</div>
+      <div class="welcome-stat-label">Total Output</div>
+    </div>
+  `;
+
+  // ---- KPI Cards ----
+  const klShortName = KL_LIST.find(k => k.code === currentKlCode)?.short || 'K/L';
+  const kpiData = SESSION.isAdmin() ? [
+    { label: 'Total Strategi', value: stats.totalStrategi, icon: '🎯', color: 'kpi-navy', iconBg: '#E9F2FB', iconColor: '#1D4E89' },
+    { label: 'Total Program', value: stats.totalProgram, icon: '📋', color: 'kpi-blue', iconBg: '#E0F2FE', iconColor: '#0369A1' },
+    { label: 'Total Output', value: stats.totalOutput, icon: '📦', color: 'kpi-purple', iconBg: '#EDE9FE', iconColor: '#7C3AED' },
+    { label: 'Rata-rata Progres', value: stats.avgProgress + '%', icon: '📈', color: 'kpi-info', iconBg: '#E9F2FB', iconColor: '#3184DB' },
+    { label: 'Output Selesai', value: stats.selesai, icon: '✅', color: 'kpi-success', iconBg: '#DCFCE7', iconColor: '#16A34A' },
+    { label: 'Dalam Proses', value: stats.proses, icon: '⏳', color: 'kpi-warning', iconBg: '#FEF3C7', iconColor: '#F59E0B' },
+    { label: 'Belum Dilaporkan', value: stats.belum, icon: '⚠️', color: 'kpi-danger', iconBg: '#FEE2E2', iconColor: '#DC2626' },
+  ] : [
+    { label: `Total Output ${klShortName}`, value: stats.totalOutput, icon: '📦', color: 'kpi-purple', iconBg: '#EDE9FE', iconColor: '#7C3AED' },
+    { label: 'Rata-rata Progres', value: stats.avgProgress + '%', icon: '📈', color: 'kpi-info', iconBg: '#E9F2FB', iconColor: '#3184DB' },
+    { label: 'Output Selesai', value: stats.selesai, icon: '✅', color: 'kpi-success', iconBg: '#DCFCE7', iconColor: '#16A34A' },
+    { label: 'Dalam Proses', value: stats.proses, icon: '⏳', color: 'kpi-warning', iconBg: '#FEF3C7', iconColor: '#F59E0B' },
+    { label: 'Belum Dilaporkan', value: stats.belum, icon: '⚠️', color: 'kpi-danger', iconBg: '#FEE2E2', iconColor: '#DC2626' },
+  ];
+
+  document.getElementById('kpiGrid').style.gridTemplateColumns = `repeat(${Math.min(kpiData.length, 4)}, 1fr)`;
+  document.getElementById('kpiGrid').innerHTML = kpiData.map(k => `
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-card-top">
+        <div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-label">${k.label}</div>
+        </div>
+        <div class="kpi-icon" style="background:${k.iconBg};color:${k.iconColor};font-size:18px">
+          ${k.icon}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // ---- Strategi Chart ----
+  const strategiData = getProgressPerStrategi(currentKlCode);
+  document.getElementById('strategiChart').innerHTML = strategiData.length > 0 ? strategiData.map(s => `
+    <div class="hbar-item">
+      <div class="hbar-label-row">
+        <span class="hbar-label">${s.nama}</span>
+        <span class="hbar-value">${s.progress}%</span>
+      </div>
+      <div class="hbar-track">
+        <div class="hbar-fill" style="${getProgressBarStyle(s.progress)};width:${s.progress}%"></div>
+      </div>
+    </div>
+  `).join('') : '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12px">Tidak ada data strategi untuk filter ini.</div>';
+
+  // ---- KL Chart ----
+  const klData = getProgressPerKL();
+  document.getElementById('klChart').innerHTML = klData.map(k => `
+    <div class="vbar-col">
+      <div class="vbar-pct">${k.avg}%</div>
+      <div class="vbar-bar-wrap">
+        <div class="vbar-bar" style="height:${k.avg}%;background:${k.avg >= 70 ? 'linear-gradient(180deg,#16A34A,#15803d)' : k.avg >= 40 ? 'linear-gradient(180deg,#3184DB,#1D4E89)' : 'linear-gradient(180deg,#F59E0B,#D97706)'}"></div>
+      </div>
+      <div class="vbar-name">${k.nama}</div>
+    </div>
+  `).join('');
+
+  // ---- Donut Chart (SVG-based) ----
+  function renderDonut() {
+    const total = stats.totalOutput;
+    const selesai = stats.selesai;
+    const proses = stats.proses;
+    const belum = stats.belum;
+
+    const cx = 70, cy = 70, r = 50, strokeW = 18;
+    const circum = 2 * Math.PI * r;
+
+    const segments = [
+      { label: 'Selesai', count: selesai, color: '#16A34A', pct: total > 0 ? selesai/total : 0 },
+      { label: 'Dalam Proses', count: proses, color: '#3184DB', pct: total > 0 ? proses/total : 0 },
+      { label: 'Belum Lapor', count: belum, color: '#94A3B8', pct: total > 0 ? belum/total : 0 },
+    ];
+
+    let offset = 0;
+    const paths = segments.map(seg => {
+      const len = seg.pct * circum;
+      const path = `
+        <circle cx="${cx}" cy="${cy}" r="${r}"
+          fill="none" stroke="${seg.color}" stroke-width="${strokeW}"
+          stroke-dasharray="${len} ${circum - len}"
+          stroke-dashoffset="${-offset}"
+          stroke-linecap="butt"
+          transform="rotate(-90 ${cx} ${cy})"
+        />
+      `;
+      offset += len;
+      return path;
+    }).join('');
+
+    const svgHTML = `
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E2E8F0" stroke-width="${strokeW}"/>
+        ${paths}
+      </svg>
+    `;
+
+    const legendHTML = `
+      <div class="donut-legend">
+        ${segments.map(seg => `
+          <div class="donut-legend-item">
+            <div class="donut-legend-left">
+              <div class="donut-dot" style="background:${seg.color}"></div>
+              <span style="font-size:12px;color:var(--text-secondary)">${seg.label}</span>
+            </div>
+            <span class="donut-legend-count">${seg.count} <span style="font-weight:400;color:var(--text-muted)">(${Math.round(seg.pct*100)}%)</span></span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    document.getElementById('donutChart').innerHTML = `
+      <div class="donut-svg-wrap">
+        ${svgHTML}
+        <div class="donut-center-text">
+          <div class="donut-pct">${stats.avgProgress}%</div>
+          <div class="donut-pct-label">Avg Progres</div>
+        </div>
+      </div>
+      ${legendHTML}
+    `;
+  }
+
+  renderDonut();
+
+  // ---- Activity Table ----
+  const activity = SESSION.isAdmin()
+    ? AKTIVITAS_DATA
+    : AKTIVITAS_DATA.filter(a => a.kl === (SESSION.currentUser.kl ? KL_LIST.find(k => k.code === SESSION.currentUser.klCode)?.short : null));
+
+  document.getElementById('activityTable').innerHTML = activity.length > 0 ? activity.map(a => `
+    <tr>
+      <td style="max-width:260px">
+        <div style="font-size:12px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.output}</div>
+      </td>
+      <td><span class="badge badge-primary" style="font-size:10px">${a.kl}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;min-width:100px">
+          <div class="progress-wrap" style="flex:1;height:6px">
+            <div class="progress-bar" style="${getProgressBarStyle(a.progress)};width:${a.progress}%;height:6px"></div>
+          </div>
+          <span style="font-size:11px;font-weight:700;color:var(--text-secondary);min-width:28px">${a.progress}%</span>
+        </div>
+      </td>
+      <td>${getStatusBadge(a.progress)}</td>
+      <td style="font-size:11px;color:var(--text-muted)">${formatDateShort(a.tanggal)}</td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text-muted);font-size:12px">Belum ada aktivitas terbaru untuk instansi ini.</td></tr>';
+
+  // ---- Info Widget ----
+  document.getElementById('infoWidget').innerHTML = INFORMASI_DATA.slice(0, 4).map(info => `
+    <a href="informasi.html" class="info-widget-item">
+      <div class="info-widget-icon">${info.kategori === 'Pengumuman' ? '📢' : info.kategori === 'Pedoman' ? '📖' : '📄'}</div>
+      <div>
+        <div class="info-widget-title">${info.judul.substring(0, 55)}${info.judul.length > 55 ? '...' : ''}</div>
+        <div class="info-widget-time">${formatDateShort(info.tanggal)}</div>
+      </div>
+    </a>
+  `).join('');
+</script>
+</body>
+</html>

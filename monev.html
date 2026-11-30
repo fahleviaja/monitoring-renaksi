@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoring & Evaluasi — Sistem Monitoring Rencana Aksi Perpres 41 Tahun 2026</title>
+  <meta name="description" content="Halaman monitoring dan evaluasi hierarki Strategi, Program, dan Output Rencana Aksi Perpres 41 Tahun 2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <style>
+    /* ---- Filter Bar ---- */
+    .monev-filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .monev-search {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .monev-search input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      background: var(--bg);
+      transition: all 0.2s;
+      font-family: var(--font-family);
+      color: var(--text-primary);
+    }
+
+    .monev-search input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(49,132,219,0.1);
+      background: var(--surface);
+    }
+
+    .monev-search input::placeholder { color: var(--text-muted); }
+
+    .monev-search .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .filter-select {
+      padding: 8px 32px 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      background: var(--bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-family: var(--font-family);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2364748B' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.2s;
+    }
+
+    .filter-select:focus {
+      border-color: var(--accent-blue);
+      outline: none;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ---- Strategi Level ---- */
+    .strategi-block {
+      margin-bottom: 12px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .strategi-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 18px;
+      background: var(--surface);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .strategi-header:hover { background: #FAFBFD; }
+
+    .strategi-no {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-navy);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .strategi-info { flex: 1; min-width: 0; }
+
+    .strategi-nama {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .strategi-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+
+    .strategi-meta-item {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .strategi-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      min-width: 180px;
+    }
+
+    .strategi-pct {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .chevron-icon {
+      transition: transform 0.3s;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .strategi-block.open .chevron-icon { transform: rotate(180deg); }
+
+    /* ---- Program Level ---- */
+    .program-container {
+      display: none;
+      background: #FAFBFD;
+      border-top: 1px solid var(--border);
+    }
+
+    .strategi-block.open .program-container { display: block; }
+
+    .program-block {
+      margin: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .program-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .program-header:hover { background: var(--bg); }
+
+    .program-no {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      background: var(--light-blue);
+      padding: 3px 8px;
+      border-radius: 100px;
+      flex-shrink: 0;
+    }
+
+    .program-nama {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .program-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .program-chevron {
+      transition: transform 0.3s;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .program-block.open .program-chevron { transform: rotate(180deg); }
+
+    /* ---- Output Level Table ---- */
+    .output-container {
+      display: none;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .program-block.open .output-container { display: block; }
+
+    .output-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .output-table thead th {
+      background: var(--bg);
+      padding: 8px 14px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .output-table tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-size: 12px;
+    }
+
+    .output-table tbody tr:last-child td { border-bottom: none; }
+    .output-table tbody tr:hover { background: rgba(241,245,249,0.5); }
+
+    .output-no {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .output-nama {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 240px;
+    }
+
+    .output-kl {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 100px;
+      background: var(--light-blue);
+      color: var(--primary-blue);
+      white-space: nowrap;
+    }
+
+    .progress-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 110px;
+    }
+
+    .progress-cell-track {
+      flex: 1;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .progress-cell-fill {
+      height: 100%;
+      border-radius: 100px;
+    }
+
+    .progress-cell-pct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .last-update {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .bukti-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .detail-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      background: var(--accent-blue);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: var(--font-family);
+      transition: all 0.2s;
+    }
+
+    .detail-btn:hover {
+      background: var(--primary-blue);
+      transform: translateY(-1px);
+    }
+
+    /* ---- Summary Stats Bar ---- */
+    .monev-summary {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .monev-summary-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .monev-summary-label { color: var(--text-muted); }
+    .monev-summary-value { font-weight: 700; color: var(--text-primary); }
+
+    /* Role banner for operator */
+    .role-banner {
+      background: linear-gradient(90deg, var(--light-blue), #fff);
+      border: 1px solid #BFDBFE;
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--primary-blue);
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .strategi-progress-wrap { display: none; }
+      .output-table th:nth-child(4),
+      .output-table td:nth-child(4),
+      .output-table th:nth-child(5),
+      .output-table td:nth-child(5) { display: none; }
+      .filter-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="sidebarContainer"></div>
+<div id="topbarContainer"></div>
+
+<main class="main-content">
+  <!-- Sim Banner -->
+  <div class="simulation-banner mb-md">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>DATA SIMULASI — Bukan data resmi Rencana Aksi Perpres 41 Tahun 2026.</span>
+  </div>
+
+  <div class="page-header">
+    <h1 class="page-title">Monitoring & Evaluasi</h1>
+    <p class="page-subtitle">Hierarki Strategi → Program → Output Rencana Aksi Perpres 41 Tahun 2026</p>
+  </div>
+
+  <!-- Role banner (operator only) -->
+  <div class="role-banner" id="roleBanner" style="display:none">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span>Menampilkan data untuk: <strong id="roleBannerKL"></strong></span>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="monev-filter-bar">
+    <div class="monev-search">
+      <span class="search-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input type="text" id="searchInput" placeholder="Cari output, strategi, program..." oninput="applyFilters()">
+    </div>
+
+    <select class="filter-select" id="filterStrategi" onchange="applyFilters()">
+      <option value="">Semua Strategi</option>
+    </select>
+
+    <select class="filter-select" id="filterKL" onchange="applyFilters()">
+      <option value="">Semua K/L</option>
+    </select>
+
+    <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+      <option value="">Semua Status</option>
+      <option value="selesai">Selesai</option>
+      <option value="proses">Dalam Proses</option>
+      <option value="belum">Belum Dilaporkan</option>
+    </select>
+
+    <div class="filter-actions">
+      <button class="btn btn-sm btn-secondary" onclick="expandAll()" title="Expand Semua">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/></svg>
+        Expand
+      </button>
+      <button class="btn btn-sm btn-secondary" onclick="collapseAll()" title="Collapse Semua">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 11 12 6 17 11"/><polyline points="7 18 12 13 17 18"/></svg>
+        Collapse
+      </button>
+      <button class="btn btn-sm btn-secondary" onclick="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="monev-summary" id="monevSummary"></div>
+
+  <!-- Accordion Container -->
+  <div id="monevContainer"></div>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="empty-state-icon" style="font-size:40px">🔍</div>
+    <p style="font-size:14px;color:var(--text-muted);margin-top:8px">Tidak ada data yang sesuai dengan filter.</p>
+    <button class="btn btn-secondary mt-md" onclick="resetFilters()">Reset Filter</button>
+  </div>
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/sidebar.js"></script>
+<script>
+  if (!requireAuth()) {}
+
+  renderSidebar('monev');
+  renderTopbar('Monitoring & Evaluasi', [
+    { label: 'Home', href: 'dashboard.html' },
+    { label: 'Monitoring & Evaluasi' }
+  ]);
+
+  // Role banner & filter lock
+  if (!SESSION.isAdmin()) {
+    document.getElementById('roleBanner').style.display = 'flex';
+    document.getElementById('roleBannerKL').textContent = SESSION.currentUser.kl;
+    const fKL = document.getElementById('filterKL');
+    fKL.value = SESSION.currentUser.klCode;
+    fKL.disabled = true;
+    fKL.style.opacity = '0.85';
+    fKL.style.cursor = 'not-allowed';
+    fKL.title = 'Terkunci sesuai instansi Anda (' + SESSION.currentUser.kl + ')';
+  }
+
+  // ---- Populate Filters ----
+  const filterStrategi = document.getElementById('filterStrategi');
+  STRATEGI_DATA.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `Strategi ${s.no}`;
+    filterStrategi.appendChild(opt);
+  });
+
+  const filterKL = document.getElementById('filterKL');
+  KL_LIST.forEach(kl => {
+    const opt = document.createElement('option');
+    opt.value = kl.code;
+    opt.textContent = kl.short;
+    filterKL.appendChild(opt);
+  });
+
+  // ---- Render Monev Accordion ----
+  function getFilteredData() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const fStrategi = document.getElementById('filterStrategi').value;
+    const fKL = document.getElementById('filterKL').value;
+    const fStatus = document.getElementById('filterStatus').value;
+
+    // Apply K/L filter for operators
+    const klFilter = SESSION.isAdmin() ? fKL : (SESSION.currentUser.klCode || '');
+
+    return STRATEGI_DATA
+      .filter(s => !fStrategi || s.id === fStrategi)
+      .map(s => ({
+        ...s,
+        programs: s.programs.map(p => ({
+          ...p,
+          outputs: p.outputs.filter(o => {
+            const matchSearch = !search || 
+              o.nama.toLowerCase().includes(search) ||
+              o.no.toLowerCase().includes(search) ||
+              s.nama.toLowerCase().includes(search) ||
+              p.nama.toLowerCase().includes(search);
+            const matchKL = !klFilter || o.kl === klFilter;
+            const matchStatus = !fStatus || getStatus(o.progress) === fStatus;
+            return matchSearch && matchKL && matchStatus;
+          })
+        })).filter(p => p.outputs.length > 0)
+      })).filter(s => s.programs.length > 0);
+  }
+
+  function calcProgramProgress(program) {
+    const outputs = program.outputs;
+    if (!outputs.length) return 0;
+    return Math.round(outputs.reduce((s, o) => s + o.progress, 0) / outputs.length);
+  }
+
+  function calcStrategiProgress(strategi) {
+    const outputs = strategi.programs.flatMap(p => p.outputs);
+    if (!outputs.length) return 0;
+    return Math.round(outputs.reduce((s, o) => s + o.progress, 0) / outputs.length);
+  }
+
+  function renderMonev() {
+    const data = getFilteredData();
+    const container = document.getElementById('monevContainer');
+    const emptyState = document.getElementById('emptyState');
+
+    if (data.length === 0) {
+      container.innerHTML = '';
+      emptyState.style.display = 'flex';
+      document.getElementById('monevSummary').innerHTML = `
+        <div class="monev-summary-item"><span class="monev-summary-label">Strategi:</span><span class="monev-summary-value">0</span></div>
+        <div style="width:1px;height:16px;background:var(--border)"></div>
+        <div class="monev-summary-item"><span class="monev-summary-label">Program:</span><span class="monev-summary-value">0</span></div>
+        <div style="width:1px;height:16px;background:var(--border)"></div>
+        <div class="monev-summary-item"><span class="monev-summary-label">Output:</span><span class="monev-summary-value">0</span></div>
+        <div style="width:1px;height:16px;background:var(--border)"></div>
+        <div class="monev-summary-item"><span class="monev-summary-label">Selesai:</span><span class="monev-summary-value" style="color:var(--success)">0</span></div>
+        <div class="monev-summary-item"><span class="monev-summary-label">Proses:</span><span class="monev-summary-value" style="color:var(--accent-blue)">0</span></div>
+        <div class="monev-summary-item"><span class="monev-summary-label">Belum:</span><span class="monev-summary-value" style="color:var(--text-muted)">0</span></div>
+      `;
+      return;
+    }
+
+    emptyState.style.display = 'none';
+
+    // Count totals
+    const allOutputs = data.flatMap(s => s.programs.flatMap(p => p.outputs));
+    document.getElementById('monevSummary').innerHTML = `
+      <div class="monev-summary-item">
+        <span class="monev-summary-label">Strategi:</span>
+        <span class="monev-summary-value">${data.length}</span>
+      </div>
+      <div style="width:1px;height:16px;background:var(--border)"></div>
+      <div class="monev-summary-item">
+        <span class="monev-summary-label">Program:</span>
+        <span class="monev-summary-value">${data.reduce((s, str) => s + str.programs.length, 0)}</span>
+      </div>
+      <div style="width:1px;height:16px;background:var(--border)"></div>
+      <div class="monev-summary-item">
+        <span class="monev-summary-label">Output:</span>
+        <span class="monev-summary-value">${allOutputs.length}</span>
+      </div>
+      <div style="width:1px;height:16px;background:var(--border)"></div>
+      <div class="monev-summary-item">
+        <span class="monev-summary-label">Selesai:</span>
+        <span class="monev-summary-value" style="color:var(--success)">${allOutputs.filter(o => o.progress === 100).length}</span>
+      </div>
+      <div class="monev-summary-item">
+        <span class="monev-summary-label">Proses:</span>
+        <span class="monev-summary-value" style="color:var(--accent-blue)">${allOutputs.filter(o => o.progress > 0 && o.progress < 100).length}</span>
+      </div>
+      <div class="monev-summary-item">
+        <span class="monev-summary-label">Belum:</span>
+        <span class="monev-summary-value" style="color:var(--text-muted)">${allOutputs.filter(o => o.progress === 0).length}</span>
+      </div>
+    `;
+
+    container.innerHTML = data.map(strategi => {
+      const strPct = calcStrategiProgress(strategi);
+      const outputCount = strategi.programs.flatMap(p => p.outputs).length;
+
+      return `
+        <div class="strategi-block" id="strategi-${strategi.id}">
+          <div class="strategi-header" onclick="toggleStrategi('${strategi.id}')">
+            <div class="strategi-no">${strategi.no}</div>
+            <div class="strategi-info">
+              <div class="strategi-nama">${strategi.nama}</div>
+              <div class="strategi-meta">
+                <span class="strategi-meta-item">${strategi.programs.length} Program</span>
+                <span class="strategi-meta-item">•</span>
+                <span class="strategi-meta-item">${outputCount} Output</span>
+              </div>
+            </div>
+            <div class="strategi-progress-wrap">
+              <div class="progress-wrap" style="flex:1;height:8px">
+                <div class="progress-bar" style="${getProgressBarStyle(strPct)};width:${strPct}%;height:8px"></div>
+              </div>
+              <div class="strategi-pct">${strPct}%</div>
+            </div>
+            ${getStatusBadge(strPct)}
+            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+
+          <div class="program-container">
+            ${strategi.programs.map(program => {
+              const progPct = calcProgramProgress(program);
+              return `
+                <div class="program-block" id="program-${program.id}">
+                  <div class="program-header" onclick="toggleProgram('${program.id}')">
+                    <span class="program-no">${program.no}</span>
+                    <span class="program-nama">${program.nama}</span>
+                    <span class="program-meta">${program.outputs.length} Output • ${progPct}%</span>
+                    <div style="display:flex;align-items:center;gap:8px;min-width:120px">
+                      <div class="progress-wrap" style="flex:1;height:6px">
+                        <div class="progress-bar" style="${getProgressBarStyle(progPct)};width:${progPct}%;height:6px"></div>
+                      </div>
+                    </div>
+                    <svg class="program-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </div>
+
+                  <div class="output-container">
+                    <table class="output-table">
+                      <thead>
+                        <tr>
+                          <th>No</th>
+                          <th>Nama Output</th>
+                          <th>K/L</th>
+                          <th>Progress</th>
+                          <th>Status</th>
+                          <th>Bukti</th>
+                          <th>Tgl Update</th>
+                          <th>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${program.outputs.map(output => `
+                          <tr>
+                            <td class="output-no">${output.no}</td>
+                            <td class="output-nama">${output.nama}</td>
+                            <td><span class="output-kl">${KL_LIST.find(k => k.code === output.kl)?.short || output.kl}</span></td>
+                            <td>
+                              <div class="progress-cell">
+                                <div class="progress-cell-track">
+                                  <div class="progress-cell-fill" style="${getProgressBarStyle(output.progress)};width:${output.progress}%"></div>
+                                </div>
+                                <span class="progress-cell-pct">${output.progress}%</span>
+                              </div>
+                            </td>
+                            <td>${getStatusBadge(output.progress)}</td>
+                            <td class="bukti-icon" title="${output.hasBuktiDukung ? 'Ada bukti dukung' : 'Belum ada bukti dukung'}">
+                              ${output.hasBuktiDukung ? '✅' : '⚪'}
+                            </td>
+                            <td class="last-update">${output.lastUpdate ? formatDateShort(output.lastUpdate) : '—'}</td>
+                            <td>
+                              <button class="detail-btn" onclick="goToDetail('${output.id}')">
+                                Detail
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                              </button>
+                            </td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---- Toggle Accordion ----
+  function toggleStrategi(id) {
+    document.getElementById(`strategi-${id}`).classList.toggle('open');
+  }
+
+  function toggleProgram(id) {
+    document.getElementById(`program-${id}`).classList.toggle('open');
+  }
+
+  function expandAll() {
+    document.querySelectorAll('.strategi-block').forEach(el => el.classList.add('open'));
+    document.querySelectorAll('.program-block').forEach(el => el.classList.add('open'));
+  }
+
+  function collapseAll() {
+    document.querySelectorAll('.strategi-block').forEach(el => el.classList.remove('open'));
+    document.querySelectorAll('.program-block').forEach(el => el.classList.remove('open'));
+  }
+
+  function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('filterStrategi').value = '';
+    if (SESSION.isAdmin()) {
+      document.getElementById('filterKL').value = '';
+    } else {
+      document.getElementById('filterKL').value = SESSION.currentUser.klCode;
+    }
+    document.getElementById('filterStatus').value = '';
+    renderMonev();
+  }
+
+  function applyFilters() { renderMonev(); }
+
+  // ---- Navigate to Detail ----
+  function goToDetail(outputId) {
+    sessionStorage.setItem('selectedOutputId', outputId);
+    window.location.href = 'output-detail.html';
+  }
+
+  // Initial render (expand first strategi by default)
+  renderMonev();
+  setTimeout(() => {
+    const first = document.querySelector('.strategi-block');
+    if (first) first.classList.add('open');
+  }, 100);
+</script>
+</body>
+</html>

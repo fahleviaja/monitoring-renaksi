@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Output — Sistem Monitoring Rencana Aksi Perpres 41 Tahun 2026</title>
+  <meta name="description" content="Detail output, update progress, bukti dukung, dan riwayat pelaksanaan Rencana Aksi Perpres 41 Tahun 2026.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <style>
+    /* ---- Output Header Card ---- */
+    .output-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .output-hero-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .output-hero-breadcrumb a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .output-hero-breadcrumb a:hover { text-decoration: underline; }
+
+    .output-hero-breadcrumb .sep { color: var(--text-muted); }
+
+    .output-hero-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .output-hero-left { flex: 1; min-width: 0; }
+
+    .output-no-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-blue);
+      background: var(--light-blue);
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 8px;
+    }
+
+    .output-hero-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .output-hero-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .output-hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .output-pct-big {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .output-pct-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .output-progress-track {
+      width: 160px;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .output-progress-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s ease;
+    }
+
+    /* ---- Tabs ---- */
+    .detail-tabs-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .detail-tabs {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      padding: 0 20px;
+      gap: 0;
+      overflow-x: auto;
+    }
+
+    .detail-tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 14px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+      white-space: nowrap;
+      font-family: var(--font-family);
+    }
+
+    .detail-tab-btn:hover {
+      color: var(--accent-blue);
+      background: rgba(49,132,219,0.04);
+    }
+
+    .detail-tab-btn.active {
+      color: var(--accent-blue);
+      border-bottom-color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .detail-tab-content {
+      display: none;
+      padding: 24px;
+    }
+
+    .detail-tab-content.active { display: block; }
+
+    /* ---- Tab 1: Overview ---- */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .overview-info-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .overview-info-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .info-field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .info-field-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    /* ---- Tab 2: Update Progress ---- */
+    .progress-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slider-track-wrap {
+      flex: 1;
+    }
+
+    .progress-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 100px;
+      background: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .progress-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(49,132,219,0.4);
+      border: 2px solid #fff;
+      transition: transform 0.15s;
+    }
+
+    .progress-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .slider-preview {
+      width: 56px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 6px;
+      background: var(--surface);
+    }
+
+    .progress-visual {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prog-vis-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 50px;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    /* ---- Tab 3: Bukti Dukung ---- */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: var(--bg);
+      margin-bottom: 20px;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--accent-blue);
+      background: var(--light-blue);
+    }
+
+    .upload-zone-icon { margin-bottom: 12px; font-size: 32px; }
+
+    .upload-zone-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .upload-zone-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .upload-zone strong { color: var(--accent-blue); }
+
+    .file-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: all 0.2s;
+    }
+
+    .file-item:hover { border-color: var(--accent-blue); }
+
+    .file-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+
+    .file-info { flex: 1; min-width: 0; }
+
+    .file-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ---- Tab 4: Riwayat / Timeline ---- */
+    .riwayat-timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+
+    .riwayat-timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .riwayat-item {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .riwayat-dot {
+      position: absolute;
+      left: -32px;
+      top: 10px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 2px var(--accent-blue);
+    }
+
+    .riwayat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: box-shadow 0.2s;
+    }
+
+    .riwayat-card:hover { box-shadow: var(--shadow-sm); }
+
+    .riwayat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .riwayat-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .riwayat-user {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .riwayat-progress-change {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .prog-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 100px;
+      border: 1.5px solid;
+    }
+
+    .prog-pill.old {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .prog-pill.new {
+      background: var(--light-blue);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .prog-arrow {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .riwayat-keterangan {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .riwayat-doc {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--accent-blue);
+      cursor: pointer;
+      background: var(--light-blue);
+      padding: 3px 8px;
+      border-radius: 100px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .riwayat-doc:hover { background: var(--border); }
+
+    /* Delete modal */
+    .delete-confirm-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--danger-bg);
+      font-size: 24px;
+      margin: 0 auto 16px;
+    }
+
+    @media (max-width: 768px) {
+      .overview-grid { grid-template-columns: 1fr; }
+      .progress-form-grid { grid-template-columns: 1fr; }
+      .output-hero-top { flex-direction: column; }
+      .output-hero-right { align-items: flex-start; width: 100%; margin-top: 14px; }
+      .output-progress-track { width: 100%; max-width: 240px; }
+      .detail-tab-btn { padding: 10px 12px; font-size: 12px; }
+      .detail-tab-content { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="sidebarContainer"></div>
+<div id="topbarContainer"></div>
+
+<main class="main-content">
+  <!-- Sim Banner -->
+  <div class="simulation-banner mb-md">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>DATA SIMULASI — Bukan data resmi Rencana Aksi Perpres 41 Tahun 2026.</span>
+  </div>
+
+  <!-- Output Hero Card -->
+  <div class="output-hero" id="outputHero"></div>
+
+  <!-- Tabs -->
+  <div class="detail-tabs-wrap">
+    <div class="detail-tabs">
+      <button class="detail-tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview
+      </button>
+      <button class="detail-tab-btn" data-tab="tab-update" onclick="switchTab('tab-update', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Update Progress
+      </button>
+      <button class="detail-tab-btn" data-tab="tab-bukti" onclick="switchTab('tab-bukti', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Bukti Dukung
+        <span class="badge badge-primary" id="buktiCount" style="font-size:10px;padding:1px 6px"></span>
+      </button>
+      <button class="detail-tab-btn" data-tab="tab-riwayat" onclick="switchTab('tab-riwayat', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Riwayat
+        <span class="badge badge-neutral" id="riwayatCount" style="font-size:10px;padding:1px 6px"></span>
+      </button>
+    </div>
+
+    <!-- Tab 1: Overview -->
+    <div class="detail-tab-content active" id="tab-overview">
+      <div class="overview-grid" id="overviewContent"></div>
+    </div>
+
+    <!-- Tab 2: Update Progress -->
+    <div class="detail-tab-content" id="tab-update">
+      <div id="updateContent"></div>
+    </div>
+
+    <!-- Tab 3: Bukti Dukung -->
+    <div class="detail-tab-content" id="tab-bukti">
+      <div id="buktiContent"></div>
+    </div>
+
+    <!-- Tab 4: Riwayat -->
+    <div class="detail-tab-content" id="tab-riwayat">
+      <div class="riwayat-timeline" id="riwayatContent"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <span class="modal-title">Konfirmasi Hapus</span>
+      <button class="modal-close" onclick="closeModal('deleteModal')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" style="text-align:center">
+      <div class="delete-confirm-icon">🗑️</div>
+      <h3 style="font-size:16px;margin-bottom:8px">Hapus Dokumen?</h3>
+      <p style="font-size:13px;color:var(--text-secondary)">File <strong id="deleteFileName"></strong> akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Batal</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal (Save Progress) -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-body" style="text-align:center;padding:32px 24px">
+      <div style="font-size:48px;margin-bottom:16px">✅</div>
+      <h3 style="font-size:18px;margin-bottom:8px;color:var(--success)" id="successModalTitle">Berhasil!</h3>
+      <p style="font-size:13px;color:var(--text-secondary)" id="successModalMsg">Data berhasil disimpan.</p>
+      <button class="btn btn-primary mt-lg" onclick="closeModal('successModal')" style="margin-top:20px">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/sidebar.js"></script>
+<script>
+  if (!requireAuth()) {}
+
+  // ---- Load Output ----
+  const outputId = sessionStorage.getItem('selectedOutputId') || 'o1-1-1';
+  let currentOutput = null;
+  let currentProgram = null;
+  let currentStrategi = null;
+
+  // Find the output in nested data
+  for (const s of STRATEGI_DATA) {
+    for (const p of s.programs) {
+      for (const o of p.outputs) {
+        if (o.id === outputId) {
+          currentOutput = o;
+          currentProgram = p;
+          currentStrategi = s;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!currentOutput) {
+    // Fallback to first output
+    currentStrategi = STRATEGI_DATA[0];
+    currentProgram = currentStrategi.programs[0];
+    currentOutput = currentProgram.outputs[0];
+  }
+
+  // ---- Render Sidebar + Topbar ----
+  renderSidebar('monev');
+  renderTopbar('Detail Output', [
+    { label: 'Home', href: 'dashboard.html' },
+    { label: 'Monitoring & Evaluasi', href: 'monev.html' },
+    { label: currentOutput.no }
+  ]);
+
+  // ---- Render Output Hero ----
+  function renderHero() {
+    const kl = KL_LIST.find(k => k.code === currentOutput.kl);
+    const canEdit = SESSION.isAdmin() || (SESSION.currentUser && SESSION.currentUser.klCode === currentOutput.kl);
+
+    document.getElementById('outputHero').innerHTML = `
+      <div class="output-hero-breadcrumb">
+        <a href="dashboard.html">Home</a>
+        <span class="sep">›</span>
+        <a href="monev.html">Monitoring & Evaluasi</a>
+        <span class="sep">›</span>
+        <span>Strategi ${currentStrategi.no}</span>
+        <span class="sep">›</span>
+        <span>Program ${currentProgram.no}</span>
+        <span class="sep">›</span>
+        <span style="font-weight:600;color:var(--text-primary)">Output ${currentOutput.no}</span>
+      </div>
+      <div class="output-hero-top">
+        <div class="output-hero-left">
+          <div class="output-no-badge">Output ${currentOutput.no}</div>
+          <div class="output-hero-title">${currentOutput.nama}</div>
+          <div class="output-hero-tags">
+            <span class="badge badge-primary">📋 ${currentStrategi.nama.substring(0, 30)}...</span>
+            ${getStatusBadge(currentOutput.progress)}
+            <span class="badge badge-neutral">🏢 ${kl?.name || currentOutput.klName}</span>
+            ${currentOutput.hasBuktiDukung ? '<span class="badge badge-success">📎 Ada Bukti Dukung</span>' : '<span class="badge badge-neutral">📎 Belum Ada Bukti</span>'}
+            ${!canEdit ? '<span class="badge badge-warning" style="background:#FEF3C7;color:#92400E;border:1px solid #FCD34D">👁️ Mode Lihat Saja</span>' : ''}
+          </div>
+        </div>
+        <div class="output-hero-right">
+          <div class="output-pct-big" style="color:${currentOutput.progress === 100 ? 'var(--success)' : currentOutput.progress >= 60 ? 'var(--accent-blue)' : currentOutput.progress >= 30 ? 'var(--warning)' : 'var(--danger)'}">${currentOutput.progress}%</div>
+          <div class="output-pct-label">Progress Saat Ini</div>
+          <div class="output-progress-track">
+            <div class="output-progress-fill" style="${getProgressBarStyle(currentOutput.progress)};width:${currentOutput.progress}%"></div>
+          </div>
+          ${currentOutput.lastUpdate ? `<div style="font-size:11px;color:var(--text-muted)">Update: ${formatDateShort(currentOutput.lastUpdate)}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  renderHero();
+
+  // ---- Tab 1: Overview ----
+  function renderOverview() {
+    const kl = KL_LIST.find(k => k.code === currentOutput.kl);
+    document.getElementById('overviewContent').innerHTML = `
+      <div class="overview-info-card">
+        <div class="overview-info-title">📋 Informasi Output</div>
+        <div class="info-row">
+          <div class="info-field">
+            <div class="info-field-label">Nomor Output</div>
+            <div class="info-field-value">${currentOutput.no}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Nama Output</div>
+            <div class="info-field-value">${currentOutput.nama}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Deskripsi</div>
+            <div class="info-field-value">${currentOutput.deskripsi}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Target</div>
+            <div class="info-field-value">${currentOutput.target}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Periode Target</div>
+            <div class="info-field-value">${currentOutput.periodeTarget}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-info-card">
+        <div class="overview-info-title">🏛️ Institusi & Hierarki</div>
+        <div class="info-row">
+          <div class="info-field">
+            <div class="info-field-label">Strategi</div>
+            <div class="info-field-value">${currentStrategi.nama}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Program</div>
+            <div class="info-field-value">${currentProgram.nama}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">K/L Penanggung Jawab</div>
+            <div class="info-field-value">${kl?.name || currentOutput.klName}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Satuan / Volume</div>
+            <div class="info-field-value">${currentOutput.satuan} / Target: ${currentOutput.volume}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overview-info-card" style="grid-column:1/-1">
+        <div class="overview-info-title">📊 Progres & Status</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px">
+          <div class="info-field">
+            <div class="info-field-label">Progress Terkini</div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+              <div style="flex:1;height:10px;background:#E2E8F0;border-radius:100px;overflow:hidden">
+                <div style="${getProgressBarStyle(currentOutput.progress)};width:${currentOutput.progress}%;height:100%;border-radius:100px"></div>
+              </div>
+              <span style="font-size:16px;font-weight:800;color:var(--text-primary)">${currentOutput.progress}%</span>
+            </div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Status</div>
+            <div class="info-field-value" style="margin-top:4px">${getStatusBadge(currentOutput.progress)}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Realisasi Volume</div>
+            <div class="info-field-value">${currentOutput.realisasi} / ${currentOutput.volume} ${currentOutput.satuan}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Terakhir Diperbarui</div>
+            <div class="info-field-value">${currentOutput.lastUpdate ? formatDate(currentOutput.lastUpdate) : '—'}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Diperbarui oleh</div>
+            <div class="info-field-value">${currentOutput.lastUpdateUser || '—'}</div>
+          </div>
+          <div class="info-field">
+            <div class="info-field-label">Bukti Dukung</div>
+            <div class="info-field-value">${currentOutput.hasBuktiDukung ? '✅ Tersedia' : '⚪ Belum Ada'}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  renderOverview();
+
+  // ---- Tab 2: Update Progress ----
+  function renderUpdateForm() {
+    const kl = KL_LIST.find(k => k.code === currentOutput.kl);
+    const canEdit = SESSION.isAdmin() || (SESSION.currentUser && SESSION.currentUser.klCode === currentOutput.kl);
+
+    const readOnlyNotice = !canEdit ? `
+      <div style="background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;padding:12px 16px;border-radius:var(--radius-md);font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Output ini berada di bawah kewenangan <strong>${kl?.name || currentOutput.klName}</strong>. Anda login sebagai <strong>${SESSION.currentUser.role}</strong>, sehingga hanya dapat melihat informasi tanpa mengubah data progres.</span>
+      </div>
+    ` : '';
+
+    document.getElementById('updateContent').innerHTML = `
+      ${readOnlyNotice}
+      <div style="margin-bottom:20px">
+        <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:4px">Form Update Progress</div>
+        <div style="font-size:12px;color:var(--text-muted)">Progress saat ini: <strong style="color:var(--accent-blue)">${currentOutput.progress}%</strong></div>
+      </div>
+
+      <div class="progress-form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Persentase Progress Baru</label>
+          <div class="slider-wrap">
+            <div class="slider-track-wrap">
+              <input type="range" class="progress-slider" id="progressSlider" min="0" max="100" value="${currentOutput.progress}" oninput="syncProgress(this.value)" ${!canEdit ? 'disabled' : ''}>
+              <div class="progress-visual">
+                <span class="prog-vis-label">Lama: ${currentOutput.progress}%</span>
+                <div style="flex:1;height:6px;background:#E2E8F0;border-radius:100px;overflow:hidden">
+                  <div id="sliderPreviewBar" style="height:100%;border-radius:100px;${getProgressBarStyle(currentOutput.progress)};width:${currentOutput.progress}%;transition:width 0.1s"></div>
+                </div>
+                <span class="prog-vis-label" style="text-align:right">Baru: <span id="sliderNewPct" style="color:var(--accent-blue);font-weight:700">${currentOutput.progress}%</span></span>
+              </div>
+            </div>
+            <input type="number" class="slider-preview" id="progressNum" min="0" max="100" value="${currentOutput.progress}" oninput="syncProgressNum(this.value)" ${!canEdit ? 'disabled' : ''}>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Periode Pelaporan</label>
+          <select class="form-control" id="periodePelaporan" ${!canEdit ? 'disabled' : ''}>
+            <option value="">-- Pilih Periode --</option>
+            <option value="q1-2026">Q1 2026 (Jan–Mar)</option>
+            <option value="q2-2026">Q2 2026 (Apr–Jun)</option>
+            <option value="q3-2026">Q3 2026 (Jul–Sep)</option>
+            <option value="q4-2026" selected>Q4 2026 (Okt–Des)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Realisasi Volume</label>
+          <input type="number" class="form-control" id="realisasiVol" value="${currentOutput.realisasi}" min="0" max="${currentOutput.volume}" placeholder="Jumlah realisasi" ${!canEdit ? 'disabled' : ''}>
+          <div class="form-hint">Target: ${currentOutput.volume} ${currentOutput.satuan}</div>
+        </div>
+
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Uraian Capaian <span style="color:var(--danger)">*</span></label>
+          <textarea class="form-control" id="uraianCapaian" rows="4" placeholder="Deskripsikan capaian yang telah dicapai pada periode ini..." ${!canEdit ? 'disabled' : ''}></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Hambatan</label>
+          <textarea class="form-control" id="hambatan" rows="3" placeholder="Jelaskan kendala atau hambatan yang dihadapi..." ${!canEdit ? 'disabled' : ''}></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tindak Lanjut</label>
+          <textarea class="form-control" id="tindakLanjut" rows="3" placeholder="Rencana tindak lanjut untuk mengatasi hambatan..." ${!canEdit ? 'disabled' : ''}></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        ${canEdit ? `
+          <button class="btn btn-secondary" onclick="saveDraft()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Simpan Draft
+          </button>
+          <button class="btn btn-primary" onclick="submitUpdate()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Kirim Update
+          </button>
+        ` : `
+          <button class="btn btn-secondary" disabled style="opacity:0.5;cursor:not-allowed">Simpan Draft (Terkunci)</button>
+          <button class="btn btn-primary" disabled style="opacity:0.5;cursor:not-allowed">Kirim Update (Terkunci)</button>
+        `}
+        <div style="flex:1"></div>
+        <div style="font-size:11px;color:var(--text-muted);font-style:italic">${canEdit ? '* Wajib diisi sebelum kirim' : 'Mode lihat saja'}</div>
+      </div>
+    `;
+  }
+
+  renderUpdateForm();
+
+  // ---- Tab 3: Bukti Dukung ----
+  let fileList = JSON.parse(JSON.stringify(BUKTI_DUKUNG_DATA[currentOutput.id] || []));
+  let deleteTargetId = null;
+
+  const fileTypeStyle = {
+    'PDF':  { bg: '#FEE2E2', color: '#DC2626' },
+    'XLSX': { bg: '#DCFCE7', color: '#16A34A' },
+    'ZIP':  { bg: '#FEF3C7', color: '#D97706' },
+    'DOCX': { bg: '#E9F2FB', color: '#1D4E89' },
+    'IMG':  { bg: '#EDE9FE', color: '#7C3AED' },
+  };
+
+  function renderBuktiDukung() {
+    const canEdit = SESSION.isAdmin() || (SESSION.currentUser && SESSION.currentUser.klCode === currentOutput.kl);
+    document.getElementById('buktiCount').textContent = fileList.length;
+    document.getElementById('buktiContent').innerHTML = `
+      ${canEdit ? `
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <div class="upload-zone-icon">📁</div>
+          <div class="upload-zone-title">Drag & drop file di sini</div>
+          <div class="upload-zone-sub">atau <strong>klik untuk memilih file</strong></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:8px">PDF, DOCX, XLSX, ZIP • Maks. 25 MB per file</div>
+          <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(this)">
+        </div>
+      ` : `
+        <div style="background:#F8FAFC;border:1.5px dashed var(--border);border-radius:var(--radius-lg);padding:24px;text-align:center;color:var(--text-secondary);font-size:12px;margin-bottom:20px">
+          <span style="font-size:24px;display:block;margin-bottom:6px">🔒</span>
+          Area upload bukti dukung dinonaktifkan (Mode Lihat Saja). Dokumen di bawah tetap dapat diunduh untuk kebutuhan pemantauan.
+        </div>
+      `}
+
+      <!-- File List -->
+      ${fileList.length > 0 ? `
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px">${fileList.length} Dokumen Tersimpan</div>
+        <div class="file-list" id="fileListEl">
+          ${fileList.map(f => renderFileItem(f, canEdit)).join('')}
+        </div>
+      ` : `
+        <div class="empty-state">
+          <div class="empty-state-icon" style="font-size:36px">📂</div>
+          <p style="font-size:13px;color:var(--text-muted)">Belum ada dokumen bukti dukung.</p>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px">${canEdit ? 'Upload dokumen menggunakan area di atas.' : 'Belum ada dokumen yang diunggah oleh penanggung jawab.'}</p>
+        </div>
+      `}
+    `;
+  }
+
+  function renderFileItem(f, canEdit = true) {
+    const style = fileTypeStyle[f.tipe] || { bg: '#F1F5F9', color: '#64748B' };
+    return `
+      <div class="file-item" id="file-${f.id}">
+        <div class="file-icon" style="background:${style.bg};color:${style.color};font-weight:800">${f.tipe}</div>
+        <div class="file-info">
+          <div class="file-name">${f.nama}</div>
+          <div class="file-meta">${f.ukuran} • ${formatDateShort(f.tanggal)} • oleh ${f.uploader}</div>
+        </div>
+        <div class="file-actions">
+          <button class="btn btn-sm btn-secondary" onclick="handleDownloadFile('${f.nama}')" title="Unduh">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Unduh
+          </button>
+          ${canEdit ? `
+            <button class="btn btn-sm" style="background:var(--danger-bg);color:var(--danger);border:1px solid #FCA5A5" onclick="requestDelete('${f.id}', '${f.nama}')" title="Hapus">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  renderBuktiDukung();
+
+  // ---- Tab 4: Riwayat ----
+  function renderRiwayat() {
+    const riwayat = RIWAYAT_DATA[currentOutput.id] || [];
+    document.getElementById('riwayatCount').textContent = riwayat.length;
+
+    if (riwayat.length === 0) {
+      document.getElementById('riwayatContent').innerHTML = `
+        <div class="empty-state" style="padding-left:0">
+          <div class="empty-state-icon" style="font-size:36px">📋</div>
+          <p style="font-size:13px;color:var(--text-muted)">Belum ada riwayat update untuk output ini.</p>
+        </div>
+      `;
+      return;
+    }
+
+    document.getElementById('riwayatContent').innerHTML = riwayat.map(r => `
+      <div class="riwayat-item">
+        <div class="riwayat-dot"></div>
+        <div class="riwayat-card">
+          <div class="riwayat-header">
+            <div class="riwayat-date">📅 ${formatDate(r.tanggal)}</div>
+            <div class="riwayat-user">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              ${r.user}
+            </div>
+          </div>
+          <div class="riwayat-progress-change">
+            <span class="prog-pill old">${r.progresSebelum}%</span>
+            <span class="prog-arrow">→</span>
+            <span class="prog-pill new">${r.progressTerbaru}%</span>
+            <span style="font-size:11px;color:var(--success);font-weight:600">+${r.progressTerbaru - r.progresSebelum}%</span>
+          </div>
+          <div class="riwayat-keterangan">${r.keterangan}</div>
+          ${r.dokumen ? `
+            <span class="riwayat-doc" onclick="handleDownloadFile('${r.dokumen}')">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              ${r.dokumen}
+            </span>
+          ` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  renderRiwayat();
+
+  // ---- Tab Switching ----
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.detail-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.detail-tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(tabId).classList.add('active');
+  }
+
+  // ---- Progress Slider Sync ----
+  function syncProgress(val) {
+    document.getElementById('progressNum').value = val;
+    document.getElementById('sliderNewPct').textContent = val + '%';
+    document.getElementById('sliderPreviewBar').style.width = val + '%';
+    document.getElementById('sliderPreviewBar').style.cssText = `${getProgressBarStyle(parseInt(val))};width:${val}%;height:100%;border-radius:100px;transition:width 0.1s`;
+  }
+
+  function syncProgressNum(val) {
+    val = Math.max(0, Math.min(100, parseInt(val) || 0));
+    document.getElementById('progressSlider').value = val;
+    syncProgress(val);
+  }
+
+  // ---- Save Draft ----
+  function saveDraft() {
+    showToast('Draft berhasil disimpan (simulasi)', 'info');
+  }
+
+  // ---- Submit Update ----
+  function submitUpdate() {
+    const uraian = document.getElementById('uraianCapaian').value.trim();
+    const periode = document.getElementById('periodePelaporan').value;
+    const newPct = parseInt(document.getElementById('progressSlider').value);
+
+    if (!uraian) {
+      showToast('Uraian capaian wajib diisi!', 'error');
+      document.getElementById('uraianCapaian').focus();
+      return;
+    }
+
+    if (!periode) {
+      showToast('Pilih periode pelaporan terlebih dahulu!', 'error');
+      return;
+    }
+
+    // Simulate update
+    const oldPct = currentOutput.progress;
+    currentOutput.progress = newPct;
+    const realisasiEl = document.getElementById('realisasiVol');
+    if (realisasiEl) {
+      currentOutput.realisasi = parseInt(realisasiEl.value) || currentOutput.realisasi;
+    }
+    currentOutput.lastUpdate = new Date().toISOString().split('T')[0];
+    currentOutput.lastUpdateUser = SESSION.currentUser.name;
+    currentOutput.hasBuktiDukung = fileList.length > 0;
+
+    // Add to riwayat
+    const newRiwayat = {
+      id: 'r-new-' + Date.now(),
+      tanggal: currentOutput.lastUpdate,
+      user: SESSION.currentUser.name,
+      progresSebelum: oldPct,
+      progressTerbaru: newPct,
+      keterangan: uraian,
+      dokumen: fileList.length > 0 ? fileList[0].nama : null,
+    };
+
+    if (!RIWAYAT_DATA[currentOutput.id]) RIWAYAT_DATA[currentOutput.id] = [];
+    RIWAYAT_DATA[currentOutput.id].unshift(newRiwayat);
+
+    // Save to session storage
+    if (typeof saveStrategiData === 'function') saveStrategiData();
+    if (typeof saveRiwayatData === 'function') saveRiwayatData();
+
+    // Add to recent activity so dashboard reflects it
+    const cleanOutputName = currentOutput.nama.replace(/^Output\s+[\d.]+\s+—\s+/, '');
+    const klShort = KL_LIST.find(k => k.code === currentOutput.kl)?.short || currentOutput.kl;
+    const newAct = {
+      output: `Output ${currentOutput.no} — ${cleanOutputName}`,
+      kl: klShort,
+      progress: newPct,
+      tanggal: currentOutput.lastUpdate,
+      status: getStatus(newPct)
+    };
+    if (typeof AKTIVITAS_DATA !== 'undefined') {
+      AKTIVITAS_DATA.unshift(newAct);
+      if (typeof saveAktivitasData === 'function') saveAktivitasData();
+    }
+
+    // Show success
+    document.getElementById('successModalTitle').textContent = 'Update Berhasil Dikirim!';
+    document.getElementById('successModalMsg').textContent = `Progress output diperbarui dari ${oldPct}% menjadi ${newPct}%. Data telah tersimpan dalam sistem dan disinkronkan ke Monev & Dashboard.`;
+    openModal('successModal');
+
+    // Re-render hero, overview and riwayat
+    renderHero();
+    renderOverview();
+    renderRiwayat();
+    renderUpdateForm();
+  }
+
+  // ---- File Upload Handlers ----
+  function handleDragOver(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.add('dragover');
+  }
+
+  function handleDragLeave(e) {
+    document.getElementById('uploadZone').classList.remove('dragover');
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('uploadZone').classList.remove('dragover');
+    const files = Array.from(e.dataTransfer.files);
+    addMockFiles(files);
+  }
+
+  function handleFileSelect(input) {
+    const files = Array.from(input.files);
+    addMockFiles(files);
+    input.value = '';
+  }
+
+  function addMockFiles(files) {
+    files.forEach(file => {
+      const ext = file.name.split('.').pop().toUpperCase();
+      const size = file.size > 1024 * 1024
+        ? (file.size / (1024 * 1024)).toFixed(1) + ' MB'
+        : (file.size / 1024).toFixed(0) + ' KB';
+
+      const mockFile = {
+        id: 'f-new-' + Date.now() + Math.random(),
+        nama: file.name,
+        tipe: ext,
+        ukuran: size,
+        tanggal: new Date().toISOString().split('T')[0],
+        uploader: SESSION.currentUser.name.split(',')[0],
+      };
+
+      fileList.unshift(mockFile);
+    });
+
+    currentOutput.hasBuktiDukung = true;
+    BUKTI_DUKUNG_DATA[currentOutput.id] = fileList;
+    if (typeof saveBuktiData === 'function') saveBuktiData();
+    if (typeof saveStrategiData === 'function') saveStrategiData();
+
+    renderBuktiDukung();
+    renderHero();
+    showToast(`${files.length} file berhasil diupload (simulasi)`, 'success');
+  }
+
+  // ---- Delete File ----
+  function requestDelete(fileId, fileName) {
+    deleteTargetId = fileId;
+    document.getElementById('deleteFileName').textContent = fileName;
+    openModal('deleteModal');
+  }
+
+  function confirmDelete() {
+    if (!deleteTargetId) return;
+    fileList = fileList.filter(f => f.id !== deleteTargetId);
+    currentOutput.hasBuktiDukung = fileList.length > 0;
+    BUKTI_DUKUNG_DATA[currentOutput.id] = fileList;
+    if (typeof saveBuktiData === 'function') saveBuktiData();
+    if (typeof saveStrategiData === 'function') saveStrategiData();
+
+    deleteTargetId = null;
+    closeModal('deleteModal');
+    renderBuktiDukung();
+    renderHero();
+    showToast('Dokumen berhasil dihapus (simulasi)', 'success');
+  }
+
+  function handleDownloadFile(name) {
+    showToast(`Mengunduh: ${name} (Simulasi)`, 'info');
+  }
+</script>
+</body>
+</html>
