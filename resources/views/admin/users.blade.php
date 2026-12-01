@@ -28,23 +28,43 @@
     <table class="data-table"><thead><tr><th scope="col">Pengguna</th><th scope="col">Instansi</th><th scope="col">Peran</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody>
         @foreach($users as $user)<tr>
             <td>{{ $user->name }}<div class="muted small">{{ $user->email }}</div></td><td>{{ $user->institution?->name ?? '—' }}</td><td>{{ $user->isAdmin() ? 'Administrator' : ($user->isViewer() ? 'Pimpinan (Baca-saja)' : 'Operator K/L') }}</td>
-            <td><span class="badge {{ $user->is_active ? 'badge-success' : 'badge-danger' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span>
-                @if($user->must_change_password)<div class="muted small">Wajib ganti password</div>@endif
+            <td>
+                <span class="badge {{ $user->is_active ? 'badge-success' : 'badge-danger' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                @if($user->credentials_ready && $user->initial_credentials_issued)
+                    <div style="margin-top:4px"><span class="badge badge-info">Password sudah ditetapkan</span></div>
+                @else
+                    <div style="margin-top:4px"><span class="badge badge-warning">Password belum ditetapkan</span></div>
+                @endif
+                @if($user->must_change_password)<div class="muted small" style="margin-top:2px">Menunggu pengguna mengganti kata sandi</div>@endif
             </td>
             <td>
                 @if((int) $user->id !== (int) auth()->id())
+                    @php($hasPassword = $user->credentials_ready && $user->initial_credentials_issued)
                     <div class="user-action-stack">
-                        <form method="POST" action="{{ route('admin.users.reset-password', $user) }}" class="user-action-form">@csrf
-                            <input class="form-control form-control-sm" type="password" name="password" minlength="12" placeholder="Kata sandi sementara (min. 12)" required autocomplete="new-password">
-                            <input class="form-control form-control-sm" type="password" name="password_confirmation" minlength="12" placeholder="Ulangi kata sandi sementara" required autocomplete="new-password">
-                            <div class="user-action-row">
-                                <button class="btn btn-outline btn-sm" type="submit">Tetapkan password sementara</button>
-                            </div>
-                        </form>
-                        @if(! $user->isAdmin())
-                            <form method="POST" action="{{ route('admin.users.toggle', $user) }}">@csrf<button class="btn {{ $user->is_active ? 'btn-danger' : 'btn-outline' }} btn-sm" {{ ! $user->is_active && ! $user->credentials_ready ? 'disabled' : '' }}>{{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
-                            @if(! $user->credentials_ready)<div class="muted small">Kredensial belum siap.</div>@endif
+                        @if($hasPassword)
+                            <details>
+                                <summary class="small" style="cursor:pointer;color:var(--primary-blue);font-weight:600">Reset / ubah password sementara</summary>
+                                <form method="POST" action="{{ route('admin.users.reset-password', $user) }}" class="user-action-form" style="margin-top:8px">@csrf
+                                    <input class="form-control form-control-sm" type="password" name="password" minlength="12" placeholder="Kata sandi sementara (min. 12)" required autocomplete="new-password">
+                                    <input class="form-control form-control-sm" type="password" name="password_confirmation" minlength="12" placeholder="Ulangi kata sandi sementara" required autocomplete="new-password">
+                                    <div class="user-action-row">
+                                        <button class="btn btn-outline btn-sm" type="submit">Tetapkan password sementara</button>
+                                    </div>
+                                </form>
+                            </details>
                         @else
+                            <form method="POST" action="{{ route('admin.users.reset-password', $user) }}" class="user-action-form">@csrf
+                                <input class="form-control form-control-sm" type="password" name="password" minlength="12" placeholder="Kata sandi sementara (min. 12)" required autocomplete="new-password">
+                                <input class="form-control form-control-sm" type="password" name="password_confirmation" minlength="12" placeholder="Ulangi kata sandi sementara" required autocomplete="new-password">
+                                <div class="user-action-row">
+                                    <button class="btn btn-outline btn-sm" type="submit">Tetapkan password sementara</button>
+                                </div>
+                            </form>
+                        @endif
+                        @if(! $user->isAdmin() && ! $user->is_active)
+                            <form method="POST" action="{{ route('admin.users.toggle', $user) }}">@csrf<button class="btn btn-outline btn-sm" {{ ! $user->credentials_ready ? 'disabled' : '' }}>Aktifkan</button></form>
+                            @if(! $user->credentials_ready)<div class="muted small">Kredensial belum siap.</div>@endif
+                        @elseif($user->isAdmin())
                             <span class="muted small">Akun administrator dilindungi.</span>
                         @endif
                     </div>

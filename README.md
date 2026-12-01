@@ -13,16 +13,16 @@ Aplikasi web internal **Kementerian Koordinator Bidang Perekonomian RI** untuk p
 - **Informasi & Hierarki Rencana Aksi (`/informasi`)**
   - Penelusuran hierarki Strategi, Sub-Strategi, Program, Sasaran Program, Kegiatan, dan Keluaran.
   - Akses unduh dokumen Perpres 41 Tahun 2026 (`/informasi/perpres-41-2026`).
+  - Publikasi **Berita & Pemberitahuan** resmi beserta lampiran berkas oleh Administrator Kemenko.
 - **Monitoring & Evaluasi (`/monev`, `/outputs/{output}`)**
-  - Penyampaian laporan progres berkala oleh Operator K/L Penanggung Jawab beserta unggah, pratinjau/unduh, dan pengelolaan bukti dukung.
+  - Penyampaian laporan progres berkala oleh Operator K/L Penanggung Jawab beserta unggah, pratinjau/unduh, dan pengelolaan bukti dukung (langsung tersedia pada periode bulanan terbuka tanpa harus menunggu pengaturan deadline).
   - Alur review internal K/L, verifikasi/persetujuan laporan oleh Administrator Kemenko, serta penetapan progres resmi per periode.
-  - Forum diskusi pada setiap Keluaran lengkap dengan dukungan lampiran berkas.
-  - Ekspor data monitoring ke format CSV (`/monev/export`).
+  - Forum diskusi pada setiap Keluaran lengkap dengan dukungan lampiran berkas (termasuk untuk Instansi Terkait).
+  - Ekspor data monitoring ke format Excel `.xlsx` (`/monev/export`).
 - **Rekapitulasi (`/rekap`)**
-  - Rekapitulasi capaian resmi per periode bulanan/triwulanan pada tahun terpilih beserta ekspor CSV (`/rekap/export`).
+  - Rekapitulasi capaian resmi per periode bulanan/triwulanan pada tahun terpilih beserta ekspor Excel `.xlsx` (`/rekap/export`).
 - **Administrasi Sistem (`/admin/*`)**
-  - **Periode Pelaporan (`/admin/periods`):** Pengelolaan periode bulanan, buka/tutup periode, serta penjadwalan tenggat Keluaran secara individual maupun massal.
-  - **Manajemen Pengguna (`/admin/users`):** Pengelolaan akun pengguna, aktivasi/nonaktifasi akun, reset kata sandi, dan sinkronisasi akun K/L Penanggung Jawab.
+  - **Manajemen Pengguna (`/admin/users`):** Pengelolaan akun pengguna, status penetapan kata sandi, reset kata sandi sementara, dan sinkronisasi akun K/L Penanggung Jawab.
   - **Jejak Audit (`/admin/audit-logs`):** Pencatatan riwayat aktivitas penting sistem (`AuditEvent`).
 - **Keamanan & Kontrol Akses**
   - Pembatasan akses berdasarkan peran (`admin`, `operator`, `viewer`) serta cakupan instansi (`Penanggung Jawab` dan `Instansi Terkait`).
@@ -73,7 +73,7 @@ monitoring-renaksi/
 
 ## Prasyarat
 
-- PHP `>= 8.2` (ekstensi `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `xml`, `ctype`, `json`)
+- PHP `>= 8.2` (ekstensi `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `xml`, `zip`, `ctype`, `json`)
 - Composer
 - Node.js & npm (opsional, untuk tooling Vite / `composer run dev`)
 
@@ -91,9 +91,9 @@ php artisan serve
 ```
 
 > **Catatan:**
-> - Jika environment lokal memakai PHP 8.2/8.3 sementara `composer.lock` terkunci ke versi PHP lebih baru, jalankan `composer update`.
-> - Pastikan direktori `storage/framework/views`, `storage/framework/sessions`, dan `storage/framework/cache/data` tersedia dan dapat ditulis.
-> - Pada mode non-produksi, `DatabaseSeeder` dapat memanfaatkan variabel lingkungan `RENASKI_ADMIN_EMAIL`, `RENASKI_ADMIN_PASSWORD`, dan `RENASKI_ADMIN_NAME` di `.env` saat menjalankan `php artisan db:seed` (atau fallback dev lokal jika tidak disetel). Di lingkungan produksi, selalu buat akun administrator secara eksplisit melalui CLI atau `.env`.
+> - Jika environment lokal memakai PHP 8.2/8.3 sementara `composer.lock` terkunci ke versi PHP lebih baru, jalankan `composer update`. Pastikan juga direktori `storage/framework/views`, `storage/framework/sessions`, dan `storage/framework/cache/data` tersedia dan dapat ditulis.
+> - `DatabaseSeeder` otomatis mengisi data master Perpres 41/2026, 12 periode bulanan terbuka (`Januari`–`Desember` 2026), akun Administrator Kemenko, serta 20 akun Operator K/L Penanggung Jawab. Pada mode non-produksi dapat memakai variabel `.env` (`RENASKI_ADMIN_EMAIL`, `RENASKI_ADMIN_PASSWORD`, `RENASKI_ADMIN_NAME`, `RENASKI_OPERATOR_PASSWORD`).
+> - Untuk database MySQL/MariaDB (misalnya lewat phpMyAdmin), tersedia pula file SQL starter siap pakai di `database/starter/monitoring_renaksi_starter.sql` yang sudah selaras dengan seluruh migrasi terbaru, data master Perpres, 12 periode terbuka 2026, dan 21 akun starter.
 
 ---
 

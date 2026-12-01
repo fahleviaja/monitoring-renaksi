@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\OfficialOutputProgress;
 use App\Models\ReportingPeriod;
 use App\Services\MonitoringData;
+use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -16,46 +17,39 @@ class RekapController extends Controller
         return view('rekap', $this->buildRecapData($request, $monitoringData));
     }
 
-    public function export(Request $request, MonitoringData $monitoringData): StreamedResponse
+    public function export(Request $request, MonitoringData $monitoringData, XlsxExporter $xlsxExporter): StreamedResponse
     {
         $data = $this->buildRecapData($request, $monitoringData);
         $outputs = $data['outputs'];
         $periods = $data['periods'];
-        $filename = 'rekap-renaksi-'.$data['year'].'-'.now()->format('Ymd-His').'.csv';
+        $filename = 'rekap-renaksi-'.$data['year'].'-'.now()->format('Ymd-His').'.xlsx';
 
-        return response()->streamDownload(function () use ($outputs, $periods): void {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
+        $headers = ['Kode Kegiatan', 'Keluaran', 'Instansi Penanggung Jawab'];
+        foreach ($periods as $period) {
+            $headers[] = $period->name.' '.$period->year;
+        }
 
-            $headers = ['Kode Kegiatan', 'Keluaran', 'Instansi Penanggung Jawab'];
+        $rows = [];
+        foreach ($outputs as $output) {
+            $row = [
+                $output->activity->official_code,
+                $output->name,
+                $output->institutions->where('pivot.role', 'responsible')->pluck('name')->join('; '),
+            ];
             foreach ($periods as $period) {
-                $headers[] = $period->name.' '.$period->year;
-            }
-            fputcsv($handle, $headers);
-
-            foreach ($outputs as $output) {
-                $row = [
-                    $output->activity->official_code,
-                    $output->name,
-                    $output->institutions->where('pivot.role', 'responsible')->pluck('name')->join('; '),
-                ];
-                foreach ($periods as $period) {
-                    if (! $period->id) {
-                        $row[] = 'Periode belum dibuat';
-                        continue;
-                    }
-                    $report = $output->period_reports->get($period->id);
-                    $row[] = $report
-                        ? ($report->progress_percentage.'% ('.$report->execution_status.')')
-                        : 'Progres resmi belum ditetapkan';
+                if (! $period->id) {
+                    $row[] = 'Periode belum dibuat';
+                    continue;
                 }
-                fputcsv($handle, $row);
+                $report = $output->period_reports->get($period->id);
+                $row[] = $report
+                    ? ($report->progress_percentage.'% ('.$report->execution_status.')')
+                    : 'Progres resmi belum ditetapkan';
             }
+            $rows[] = $row;
+        }
 
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return $xlsxExporter->download($filename, 'Rekapitulasi '.$data['year'], $headers, $rows);
     }
 
     private function buildRecapData(Request $request, MonitoringData $monitoringData): array

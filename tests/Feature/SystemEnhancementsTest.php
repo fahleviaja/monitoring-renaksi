@@ -101,7 +101,7 @@ class SystemEnhancementsTest extends TestCase
         Storage::disk('local')->assertMissing($discussion->path);
     }
 
-    public function test_csv_exports_respect_scope_and_filters(): void
+    public function test_excel_exports_respect_scope_and_filters(): void
     {
         $admin = $this->makeAdmin();
         [$firstOutput, $firstInst] = $this->makeOutputWithInstitution('Keluaran Ekspor Satu');
@@ -120,16 +120,24 @@ class SystemEnhancementsTest extends TestCase
 
         $rekapResponse = $this->actingAs($firstOperator)->get(route('rekap.export', ['year' => 2026]));
         $rekapResponse->assertOk();
-        $rekapCsv = $rekapResponse->streamedContent();
-        $this->assertStringContainsString('Keluaran Ekspor Satu', $rekapCsv);
-        $this->assertStringContainsString('85% (Dalam Proses)', $rekapCsv);
-        $this->assertStringNotContainsString('Keluaran Ekspor Dua', $rekapCsv);
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $rekapResponse->headers->get('Content-Type')
+        );
+        $rekapStrings = $this->extractXlsxSharedStrings($rekapResponse->streamedContent());
+        $this->assertStringContainsString('Keluaran Ekspor Satu', $rekapStrings);
+        $this->assertStringContainsString('85% (Dalam Proses)', $rekapStrings);
+        $this->assertStringNotContainsString('Keluaran Ekspor Dua', $rekapStrings);
 
         $monevResponse = $this->actingAs($firstOperator)->get(route('monev.export'));
         $monevResponse->assertOk();
-        $monevCsv = $monevResponse->streamedContent();
-        $this->assertStringContainsString('Keluaran Ekspor Satu', $monevCsv);
-        $this->assertStringNotContainsString('Keluaran Ekspor Dua', $monevCsv);
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $monevResponse->headers->get('Content-Type')
+        );
+        $monevStrings = $this->extractXlsxSharedStrings($monevResponse->streamedContent());
+        $this->assertStringContainsString('Keluaran Ekspor Satu', $monevStrings);
+        $this->assertStringNotContainsString('Keluaran Ekspor Dua', $monevStrings);
     }
 
     public function test_bulk_schedule_empty_period_deletion_and_audit_log_page(): void
@@ -393,6 +401,150 @@ class SystemEnhancementsTest extends TestCase
             ->assertOk()
             ->assertSee('Masih ada 1 Penanggung Jawab lain yang kontribusinya belum disetujui pada periode ini')
             ->assertSee($pjSecondary->name);
+    }
+
+    public function test_operator_can_report_and_upload_evidence_without_schedule_or_preopened_period(): void
+    {
+        Storage::fake('local');
+        [$output, $institution] = $this->makeOutputWithInstitution('Keluaran Tanpa Deadline');
+        $operator = $this->makeOperator($institution, 'tanpa-deadline');
+        $admin = $this->makeAdmin();
+
+        $this->assertSame(0, ReportingPeriod::query()->count());
+        $this->assertSame(0, OutputReportingSchedule::query()->count());
+
+        $this->actingAs($operator)
+            ->get(route('outputs.show', $output))
+            ->assertOk()
+            ->assertSee('Tetapkan final')
+            ->assertSee('Unggah Bukti Dukung')
+            ->assertDontSee('mengatur deadline Keluaran');
+
+        $period = ReportingPeriod::query()->where('status', 'open')->orderBy('month')->firstOrFail();
+
+        $this->actingAs($operator)->post(route('outputs.evidence.store', $output), [
+            'reporting_period_id' => $period->id,
+            'evidence' => UploadedFile::fake()->create('bukti-otomatis.pdf', 30, 'application/pdf'),
+            'description' => 'Bukti tanpa menunggu jadwal deadline',
+        ])->assertRedirect();
+
+        $this->actingAs($operator)->post(route('outputs.reports.store', $output), [
+            'reporting_period_id' => $period->id,
+            'progress_percentage' => 60,
+            'execution_status' => 'Dalam Proses',
+            'achievement_summary' => 'Progres langsung dilaporkan operator K/L.',
+            'action' => 'submit',
+        ])->assertRedirect();
+
+        $report = $output->reports()->firstOrFail();
+        $this->assertSame('submitted', $report->status);
+
+        $this->actingAs($admin)->post(route('reports.review', [$report, 'request-changes']), [
+            'review_note' => 'Mohon lengkapi detail capaian.',
+        ])->assertRedirect();
+        $this->assertSame('changes_requested', $report->fresh()->status);
+    }
+
+    public function test_admin_can_publish_and_delete_announcements_on_information_page(): void
+    {
+        Storage::fake('local');
+        $admin = $this->makeAdmin();
+        [$output, $institution] = $this->makeOutputWithInstitution('Keluaran Info');
+        $operator = $this->makeOperator($institution, 'info-op');
+
+        $this->actingAs($operator)->post(route('informasi.announcements.store'), [
+            'title' => 'Tidak Berhak',
+            'category' => 'Pemberitahuan',
+            'content' => 'Operator tidak bisa upload pengumuman.',
+        ])->assertForbidden();
+
+        $this->actingAs($admin)->post(route('informasi.announcements.store'), [
+            'title' => 'Rakor Logistik Nasional',
+            'category' => 'Berita',
+            'content' => 'Seluruh 20 K/L dimohon melengkapi progres bulan berjalan.',
+            'attachment' => UploadedFile::fake()->create('undangan-rakor.pdf', 40, 'application/pdf'),
+        ])->assertRedirect();
+
+        $announcement = \App\Models\Announcement::query()->firstOrFail();
+        Storage::disk('local')->assertExists($announcement->path);
+
+        $this->actingAs($operator)
+            ->get(route('informasi'))
+            ->assertOk()
+            ->assertSee('Rakor Logistik Nasional')
+            ->assertSee('Unduh: undangan-rakor.pdf');
+
+        $this->actingAs($operator)
+            ->get(route('informasi.announcements.download', $announcement))
+            ->assertOk();
+
+        $this->actingAs($operator)
+            ->delete(route('informasi.announcements.destroy', $announcement))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->delete(route('informasi.announcements.destroy', $announcement))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('announcements', ['id' => $announcement->id]);
+        Storage::disk('local')->assertMissing($announcement->path);
+    }
+
+    public function test_user_management_shows_password_status_and_hides_deactivate_and_period_menu(): void
+    {
+        $admin = $this->makeAdmin();
+        $output = Output::create([
+            'activity_id' => Activity::create([
+                'program_id' => Program::create([
+                    'strategy_id' => Strategy::firstOrCreate(['official_number' => 1], ['name' => 'Strategi 1', 'source_page' => 1])->id,
+                    'name' => 'Program Uji Pengguna',
+                    'source_page' => 1,
+                ])->id,
+                'official_code' => '1.1.99',
+                'name' => 'Kegiatan Uji Pengguna',
+                'source_page' => 1,
+            ])->id,
+            'extraction_key' => 'output-uji-pengguna',
+            'name' => 'Keluaran Pengguna',
+            'source_page' => 1,
+        ]);
+        $institution = Institution::create(['name' => 'Badan Nasional Penanggulangan Bencana']);
+        $output->institutions()->attach($institution->id, ['role' => 'responsible']);
+        $this->makeOperator($institution, 'bnpb');
+
+        $this->actingAs($admin)
+            ->get(route('admin.users'))
+            ->assertOk()
+            ->assertSee('Password sudah ditetapkan')
+            ->assertDontSee('Nonaktifkan')
+            ->assertDontSee('Periode Pelaporan');
+    }
+
+    public function test_database_seeder_provisions_starter_periods_and_twenty_ready_operator_accounts(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $this->assertSame(12, ReportingPeriod::query()->where('year', 2026)->where('status', 'open')->count());
+        $this->assertSame(1, User::query()->where('role', 'admin')->count());
+        $this->assertSame(20, User::query()->where('role', 'operator')->where('is_active', true)->count());
+        $this->assertSame(20, User::query()->where('role', 'operator')->where('credentials_ready', true)->where('initial_credentials_issued', true)->count());
+    }
+
+    private function extractXlsxSharedStrings(string $binary): string
+    {
+        $tmpPath = tempnam(sys_get_temp_dir(), 'test_xlsx_');
+        file_put_contents($tmpPath, $binary);
+
+        $zip = new \ZipArchive;
+        $opened = $zip->open($tmpPath);
+        $this->assertTrue($opened === true, 'Respons bukan arsip XLSX yang valid.');
+
+        $sharedStrings = $zip->getFromName('xl/sharedStrings.xml') ?: '';
+        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml') ?: '';
+        $zip->close();
+        @unlink($tmpPath);
+
+        return strip_tags($sharedStrings.' '.$sheetXml);
     }
 
     private function makeOutputWithInstitution(string $name): array

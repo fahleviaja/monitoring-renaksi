@@ -39,6 +39,14 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/informasi', InformationController::class)->name('informasi');
     Route::get('/informasi/perpres-41-2026', [InformationController::class, 'downloadPerpres'])->name('informasi.perpres-pdf');
+    Route::post('/informasi/announcements', [InformationController::class, 'storeAnnouncement'])
+        ->middleware('admin')
+        ->name('informasi.announcements.store');
+    Route::get('/informasi/announcements/{announcement}/download', [InformationController::class, 'downloadAnnouncement'])
+        ->name('informasi.announcements.download');
+    Route::delete('/informasi/announcements/{announcement}', [InformationController::class, 'destroyAnnouncement'])
+        ->middleware('admin')
+        ->name('informasi.announcements.destroy');
     Route::get('/monev', [MonitoringController::class, 'index'])->name('monev');
     Route::get('/monev/export', [MonitoringController::class, 'export'])->name('monev.export');
     Route::get('/rekap', RekapController::class)->name('rekap');

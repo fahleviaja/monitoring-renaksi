@@ -66,7 +66,7 @@
                 </div>
                 <div class="row">
                     <button class="btn btn-primary" type="submit">Tampilkan</button>
-                    <a class="btn btn-outline" href="{{ route('rekap.export', request()->query()) }}">Ekspor CSV</a>
+                    <a class="btn btn-outline" href="{{ route('rekap.export', request()->query()) }}">Ekspor Excel (.xlsx)</a>
                     @if(request()->hasAny(['year', 'quarter', 'month', 'strategy', 'institution', 'q']))
                         <a class="btn btn-secondary" href="{{ route('rekap') }}">Reset</a>
                     @endif

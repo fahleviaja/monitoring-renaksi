@@ -85,7 +85,7 @@
         @elseif(!$canSubmitReport)
             <div class="notice notice-warning">Akun ini tidak berwenang mengirim laporan untuk Keluaran ini. Hak pelaporan hanya dimiliki operator dari Penanggung Jawab.</div>
         @elseif($periods->isEmpty())
-            <div class="notice notice-warning">Belum ada periode pelaporan terbuka atau jadwal deadline aktif untuk Keluaran ini. Administrator Kemenko perlu membuka periode bulanan dan mengatur deadline Keluaran pada menu Periode Pelaporan terlebih dahulu.</div>
+            <div class="notice notice-warning">Seluruh periode pelaporan terbuka untuk Keluaran ini sudah diajukan atau sedang ditutup sementara.</div>
         @else
             @if($changeRequest)<div class="notice notice-warning" style="margin-bottom:14px">Ada laporan sebelumnya yang memerlukan perbaikan. Catatan: {{ $changeRequest->review_note }}</div>@endif
             <form method="POST" enctype="multipart/form-data" action="{{ route('outputs.reports.store', $output) }}#tab-update" class="stack">
@@ -96,7 +96,7 @@
                         <label class="form-label" for="reporting_period_id">Periode pelaporan bulanan</label>
                         <select class="form-control" id="reporting_period_id" name="reporting_period_id" required>
                             @foreach($periods as $period)
-                                <option value="{{ $period->id }}" @selected(old('reporting_period_id', $draft?->reporting_period_id ?? $changeRequest?->reporting_period_id) == $period->id)>{{ $period->name }} {{ $period->year }} · deadline {{ $schedules->get($period->id)?->due_at?->format('d/m/Y H:i') ?? '—' }}@if($schedules->get($period->id)?->revision_deadline_at) · revisi sampai {{ $schedules->get($period->id)->revision_deadline_at->format('d/m/Y H:i') }}@endif</option>
+                                <option value="{{ $period->id }}" @selected(old('reporting_period_id', $draft?->reporting_period_id ?? $changeRequest?->reporting_period_id) == $period->id)>{{ $period->name }} {{ $period->year }}@if($schedules->get($period->id)?->due_at) · batas {{ $schedules->get($period->id)->due_at->format('d/m/Y H:i') }}@endif</option>
                             @endforeach
                         </select>
                     </div>
@@ -182,7 +182,7 @@
                             <label class="form-label" for="bukti-period">Periode pelaporan</label>
                             <select class="form-control" id="bukti-period" name="reporting_period_id" required>
                                 @foreach($periods as $period)
-                                    <option value="{{ $period->id }}">{{ $period->name }} {{ $period->year }} · deadline {{ $schedules->get($period->id)?->due_at?->format('d/m/Y H:i') ?? '—' }}</option>
+                                    <option value="{{ $period->id }}">{{ $period->name }} {{ $period->year }}@if($schedules->get($period->id)?->due_at) · batas {{ $schedules->get($period->id)->due_at->format('d/m/Y H:i') }}@endif</option>
                                 @endforeach
                             </select>
                         </div>
@@ -201,7 +201,9 @@
                 </form>
                 <p class="form-hint">Batas 25 MB; PDF, DOCX, XLSX, ZIP, JPG, JPEG, PNG. Mengunggah bukti di sini akan otomatis menyiapkan draf laporan pada periode terpilih.</p>
             @elseif($canSubmitReport)
-                <div class="notice notice-warning">Menu unggah bukti dukung aktif setelah Administrator Kemenko membuka periode pelaporan bulanan dan mengatur jadwal deadline untuk Keluaran ini.</div>
+                <div class="notice notice-warning">Seluruh periode pelaporan terbuka untuk Keluaran ini sudah diajukan atau sedang ditutup sementara.</div>
+            @elseif(auth()->user()->isOperator())
+                <div class="notice small">Sebagai <strong>Instansi Terkait</strong>, Anda dapat meninjau bukti dukung dari Penanggung Jawab di bawah ini, serta menyampaikan masukan atau mengunggah dokumen pendukung pada tab <strong>Diskusi</strong> (atau melalui Review Internal pada tab <strong>Riwayat</strong>).</div>
             @endif
             @php($hasEvidence = $reports->contains(fn($report) => $report->evidence->isNotEmpty()))
             @if(!$hasEvidence)<p class="muted">Belum ada bukti dukung yang diunggah.</p>@endif

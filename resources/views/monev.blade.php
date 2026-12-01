@@ -69,7 +69,7 @@
 <div class="row spread" style="margin-bottom:14px">
     <span class="muted small tabular-nums"><strong>{{ $resultsCount }}</strong> Keluaran sesuai pencarian dan filter.</span>
     <div class="row">
-        <a class="btn btn-outline btn-sm" href="{{ route('monev.export', request()->query()) }}">Ekspor CSV</a>
+        <a class="btn btn-outline btn-sm" href="{{ route('monev.export', request()->query()) }}">Ekspor Excel (.xlsx)</a>
         <button class="btn btn-secondary btn-sm" type="button" onclick="toggleAllDetails(true)">Buka Semua</button>
         <button class="btn btn-secondary btn-sm" type="button" onclick="toggleAllDetails(false)">Tutup Semua</button>
     </div>

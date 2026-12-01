@@ -42,7 +42,6 @@ class ProgressReportController extends Controller
             ->where('output_id', $output->id)
             ->where('reporting_period_id', $period->id)
             ->first();
-        abort_unless($schedule && $schedule->due_at, 403, 'Deadline Keluaran ini belum diatur administrator.');
 
         $institutionId = auth()->user()->institution_id;
         $uploadedFile = $request->file('evidence');
@@ -64,11 +63,13 @@ class ProgressReportController extends Controller
 
                 $isRevision = $report?->status === 'changes_requested'
                     || ($report?->status === 'internal_review' && $report->submissions()->exists());
-                $deadline = $isRevision ? $schedule->revision_deadline_at : $schedule->due_at;
-                abort_unless($deadline && now()->lte($deadline), 403, 'Batas waktu pelaporan atau revisi telah lewat.');
+                if ($schedule) {
+                    $deadline = $isRevision ? $schedule->revision_deadline_at : $schedule->due_at;
+                    abort_unless($deadline && now()->lte($deadline), 403, 'Batas waktu pelaporan atau revisi telah lewat.');
+                }
                 abort_if($report && in_array($report->status, ['submitted', 'approved'], true), 409,
                     'Laporan sudah dikirim dan sedang ditinjau atau telah disetujui.');
-                abort_if($isRevision && $report->revision_count >= $schedule->max_revisions, 409,
+                abort_if($isRevision && $schedule && $report->revision_count >= $schedule->max_revisions, 409,
                     'Batas maksimal revisi laporan telah tercapai.');
 
                 $report ??= new ProgressReport([
@@ -211,14 +212,15 @@ class ProgressReportController extends Controller
                     ->where('output_id', $report->output_id)
                     ->where('reporting_period_id', $report->reporting_period_id)
                     ->first();
-                abort_unless(
-                    $schedule
-                    && $report->revision_count < $schedule->max_revisions
-                    && $schedule->revision_deadline_at
-                    && now()->lte($schedule->revision_deadline_at),
-                    409,
-                    'Batas revisi belum diatur, sudah tercapai, atau telah lewat.'
-                );
+                if ($schedule) {
+                    abort_unless(
+                        $report->revision_count < $schedule->max_revisions
+                        && $schedule->revision_deadline_at
+                        && now()->lte($schedule->revision_deadline_at),
+                        409,
+                        'Batas revisi sudah tercapai atau telah lewat.'
+                    );
+                }
             }
             $submission = ProgressReportSubmission::query()
                 ->where('progress_report_id', $report->id)

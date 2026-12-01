@@ -82,7 +82,7 @@ class SupportingEvidenceController extends Controller
                     'Laporan pada periode ini sudah diajukan atau disetujui.'
                 );
                 abort_if(
-                    $isRevision && $existing->revision_count >= $schedule->max_revisions,
+                    $isRevision && $schedule && $existing->revision_count >= $schedule->max_revisions,
                     409,
                     'Batas maksimal revisi laporan telah tercapai.'
                 );
@@ -108,19 +108,24 @@ class SupportingEvidenceController extends Controller
             ->with('active_tab', 'tab-bukti');
     }
 
-    private function assertWithinSchedule(int $outputId, int $periodId, bool $isRevision): OutputReportingSchedule
+    private function assertWithinSchedule(int $outputId, int $periodId, bool $isRevision): ?OutputReportingSchedule
     {
         $schedule = OutputReportingSchedule::query()
             ->where('output_id', $outputId)
             ->where('reporting_period_id', $periodId)
             ->first();
-        $deadline = $isRevision
-            ? $schedule?->revision_deadline_at
-            : $schedule?->due_at;
 
-        if (! $schedule || ! $deadline || now()->gt($deadline)) {
+        if (! $schedule) {
+            return null;
+        }
+
+        $deadline = $isRevision
+            ? $schedule->revision_deadline_at
+            : $schedule->due_at;
+
+        if (! $deadline || now()->gt($deadline)) {
             throw ValidationException::withMessages([
-                'evidence' => 'Batas waktu pelaporan atau revisi telah lewat atau belum diatur.',
+                'evidence' => 'Batas waktu pelaporan atau revisi telah lewat.',
             ]);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Announcement;
 use App\Models\AuditEvent;
 use App\Models\Institution;
 use App\Models\OfficialOutputProgress;
@@ -107,6 +108,9 @@ class AuditLogPresenter
             OutputReportingSchedule::class => ($sc = $ids(OutputReportingSchedule::class))
                 ? OutputReportingSchedule::query()->with(['output', 'reportingPeriod'])->whereIn('id', $sc)->get()->keyBy('id')
                 : collect(),
+            Announcement::class => ($an = $ids(Announcement::class))
+                ? Announcement::query()->whereIn('id', $an)->get()->keyBy('id')
+                : collect(),
         ];
     }
 
@@ -176,6 +180,7 @@ class AuditLogPresenter
             SupportingEvidence::class => $this->presentEvidenceSubject($subjects[SupportingEvidence::class]->get($id), $id, $before, $after),
             ReportingPeriod::class => $this->presentPeriodSubject($subjects[ReportingPeriod::class]->get($id), $id, $before, $after),
             OutputReportingSchedule::class => $this->presentScheduleSubject($subjects[OutputReportingSchedule::class]->get($id), $id, $after, $lookups),
+            Announcement::class => $this->presentAnnouncementSubject($subjects[Announcement::class]->get($id), $id, $before, $after),
             default => [
                 'title' => class_basename((string) $event->subject_type).' #'.$id,
                 'meta' => null,
@@ -294,6 +299,18 @@ class AuditLogPresenter
         ];
     }
 
+    private function presentAnnouncementSubject(?Announcement $announcement, int $id, array $before, array $after): array
+    {
+        $title = $announcement?->title ?? $after['title'] ?? $before['title'] ?? "Pemberitahuan #{$id}";
+        $category = $announcement?->category ?? $after['category'] ?? $before['category'] ?? null;
+
+        return [
+            'title' => Str::limit((string) $title, 95),
+            'meta' => $category ? 'Kategori: '.$category : null,
+            'url' => route('informasi').'#berita-pemberitahuan',
+        ];
+    }
+
     /**
      * @param  array{institutions: Collection<int, Institution>, outputs: Collection<int, Output>, periods: Collection<int, ReportingPeriod>}  $lookups
      * @return list<string>
@@ -321,6 +338,11 @@ class AuditLogPresenter
             'report.official_progress_decided' => $this->formatOfficialProgress($before, $after),
             'evidence.uploaded', 'evidence.deleted' => $this->formatEvidence($event->event, $before, $after),
             'output.discussion_posted', 'output.discussion_deleted' => $this->formatDiscussion($event->event, $before, $after),
+            'announcement.created' => array_filter([
+                'Berita / pemberitahuan dipublikasikan: '.($after['title'] ?? '—'),
+                ! empty($after['original_name']) ? 'Lampiran: '.$after['original_name'] : null,
+            ]),
+            'announcement.deleted' => ['Berita / pemberitahuan dihapus: '.($before['title'] ?? '—')],
             default => $this->formatGeneric($before, $after, $lookups),
         };
     }

@@ -32,6 +32,7 @@ class AuditEvent extends Model
             'Administrasi' => [
                 'period.created', 'period.updated', 'period.deleted', 'period.status_changed',
                 'period.output_schedule_changed', 'period.bulk_schedule_changed',
+                'announcement.created', 'announcement.deleted',
                 'user.created', 'user.status_changed', 'user.operator_accounts_synced',
                 'user.operator_credentials_issued', 'user.operator_created_from_responsibility',
                 'user.operator_login_normalized', 'user.operator_account_checked',
@@ -60,6 +61,8 @@ class AuditEvent extends Model
             'period.status_changed' => 'Status periode diubah',
             'period.output_schedule_changed' => 'Deadline Keluaran diperbarui',
             'period.bulk_schedule_changed' => 'Deadline Keluaran diatur massal',
+            'announcement.created' => 'Berita / pemberitahuan diunggah',
+            'announcement.deleted' => 'Berita / pemberitahuan dihapus',
             'user.created' => 'Akun pengguna dibuat',
             'user.status_changed' => 'Status akun diubah',
             'user.password_changed' => 'Kata sandi akun diubah',

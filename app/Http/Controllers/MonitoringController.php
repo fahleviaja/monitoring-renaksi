@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\MonitoringData;
+use App\Services\XlsxExporter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -49,55 +50,49 @@ class MonitoringController extends Controller
         ]);
     }
 
-    public function export(Request $request, MonitoringData $monitoringData): StreamedResponse
+    public function export(Request $request, MonitoringData $monitoringData, XlsxExporter $xlsxExporter): StreamedResponse
     {
         $outputs = $this->filterOutputs($monitoringData->outputsFor(auth()->user()), $request);
-        $filename = 'monitoring-renaksi-'.now()->format('Ymd-His').'.csv';
+        $filename = 'monitoring-renaksi-'.now()->format('Ymd-His').'.xlsx';
+        $headers = [
+            'Strategi',
+            'Sub Strategi',
+            'Program',
+            'Sasaran Program',
+            'Kode Kegiatan',
+            'Kegiatan',
+            'Keluaran',
+            'Instansi Penanggung Jawab',
+            'Instansi Terkait',
+            'Target Waktu Penyelesaian',
+            'Progres Resmi (%)',
+            'Status Pelaksanaan',
+            'Periode Progres Terakhir',
+        ];
 
-        return response()->streamDownload(function () use ($outputs): void {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-            fputcsv($handle, [
-                'Strategi',
-                'Sub Strategi',
-                'Program',
-                'Sasaran Program',
-                'Kode Kegiatan',
-                'Kegiatan',
-                'Keluaran',
-                'Instansi Penanggung Jawab',
-                'Instansi Terkait',
-                'Target Waktu Penyelesaian',
-                'Progres Resmi (%)',
-                'Status Pelaksanaan',
-                'Periode Progres Terakhir',
-            ]);
+        $rows = [];
+        foreach ($outputs as $output) {
+            $activity = $output->activity;
+            $program = $activity->program;
+            $current = $output->current_report;
+            $rows[] = [
+                'Strategi '.$program->strategy->official_number.' - '.$program->strategy->name,
+                $program->subStrategy?->name ?? '',
+                $program->name,
+                $activity->programTarget?->name ?? '',
+                $activity->official_code,
+                $activity->name,
+                $output->name,
+                $output->institutions->where('pivot.role', 'responsible')->pluck('name')->join('; '),
+                $output->institutions->where('pivot.role', 'related')->pluck('name')->join('; '),
+                $output->target_completion ?? '',
+                $output->current_progress ?? '',
+                $current?->execution_status ?? 'Belum ada laporan disetujui',
+                $current?->reportingPeriod ? ($current->reportingPeriod->name.' '.$current->reportingPeriod->year) : '',
+            ];
+        }
 
-            foreach ($outputs as $output) {
-                $activity = $output->activity;
-                $program = $activity->program;
-                $current = $output->current_report;
-                fputcsv($handle, [
-                    'Strategi '.$program->strategy->official_number.' - '.$program->strategy->name,
-                    $program->subStrategy?->name ?? '',
-                    $program->name,
-                    $activity->programTarget?->name ?? '',
-                    $activity->official_code,
-                    $activity->name,
-                    $output->name,
-                    $output->institutions->where('pivot.role', 'responsible')->pluck('name')->join('; '),
-                    $output->institutions->where('pivot.role', 'related')->pluck('name')->join('; '),
-                    $output->target_completion ?? '',
-                    $output->current_progress ?? '',
-                    $current?->execution_status ?? 'Belum ada laporan disetujui',
-                    $current?->reportingPeriod ? ($current->reportingPeriod->name.' '.$current->reportingPeriod->year) : '',
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return $xlsxExporter->download($filename, 'Monitoring Renaksi', $headers, $rows);
     }
 
     private function filterOutputs(Collection $outputs, Request $request): Collection

@@ -9,6 +9,7 @@ use App\Models\OutputDiscussion;
 use App\Models\ProgressReport;
 use App\Models\ReportingPeriod;
 use App\Models\OutputReportingSchedule;
+use App\Services\ReportingPeriodProvisioner;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -71,37 +72,49 @@ class OutputController extends Controller
         $output->setAttribute('current_report', $latestOfficial);
         $canSubmitReport = auth()->user()->isOperator() && Gate::allows('update', $output);
         $institutionId = auth()->user()->institution_id;
+        if ($canSubmitReport) {
+            app(ReportingPeriodProvisioner::class)->ensureAnyMonthlyPeriodExists(auth()->id());
+        }
         $schedules = $canSubmitReport
             ? OutputReportingSchedule::query()
                 ->where('output_id', $output->id)
-                ->with('reportingPeriod')
                 ->get()
-                ->filter(function ($schedule) use ($reports, $institutionId): bool {
-                    if ($schedule->reportingPeriod->status !== 'open') {
-                        return false;
-                    }
-
-                    $report = $reports->first(fn ($candidate): bool => (int) $candidate->reporting_period_id === (int) $schedule->reporting_period_id
+                ->keyBy('reporting_period_id')
+            : collect();
+        $periods = $canSubmitReport
+            ? ReportingPeriod::query()
+                ->where('status', 'open')
+                ->whereNotNull('month')
+                ->orderBy('year')
+                ->orderBy('month')
+                ->get()
+                ->filter(function (ReportingPeriod $period) use ($reports, $schedules, $institutionId): bool {
+                    $report = $reports->first(fn ($candidate): bool => (int) $candidate->reporting_period_id === (int) $period->id
                         && (int) $candidate->institution_id === (int) $institutionId);
                     $isRevision = $report?->status === 'changes_requested'
                         || ($report?->status === 'internal_review' && $report->submissions->isNotEmpty());
-                    $deadline = $isRevision
-                        ? $schedule->revision_deadline_at
-                        : $schedule->due_at;
 
-                    if (! $deadline || now()->gt($deadline)) {
+                    if ($report && ! in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true)) {
                         return false;
                     }
 
-                    return ! $report
-                        || in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true)
-                        && (! $isRevision || $report->revision_count < $schedule->max_revisions);
+                    $schedule = $schedules->get($period->id);
+                    if ($schedule) {
+                        $deadline = $isRevision
+                            ? $schedule->revision_deadline_at
+                            : $schedule->due_at;
+                        if (! $deadline || now()->gt($deadline)) {
+                            return false;
+                        }
+                        if ($isRevision && $report->revision_count >= $schedule->max_revisions) {
+                            return false;
+                        }
+                    }
+
+                    return true;
                 })
-                ->keyBy('reporting_period_id')
+                ->values()
             : collect();
-        $periods = $schedules->map(fn (OutputReportingSchedule $schedule) => $schedule->reportingPeriod)
-            ->sortBy(fn ($period) => sprintf('%04d-%02d', $period->year, $period->month))
-            ->values();
         $draft = $canSubmitReport
             ? $reports->first(fn ($report): bool => (int) $report->institution_id === (int) $institutionId
                 && in_array($report->status, ['draft', 'internal_review', 'changes_requested'], true)
