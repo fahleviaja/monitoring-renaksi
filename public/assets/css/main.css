@@ -1662,6 +1662,50 @@ tbody tr:hover { background: rgba(241,245,249,0.6); }
   .monev-strategy-head { flex-wrap: wrap; }
 }
 
+/* Monev Filter Card & Strategy Tints */
+.monev-filter-card {
+  background: #F8FBFF;
+  border-color: #DCE8F5;
+}
+.monev-filter-card > .card-header {
+  background: #EFF6FF;
+  border-bottom-color: #DCE8F5;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.strategy-card-1 { border-left: 4px solid #60A5FA; }
+.strategy-card-1 > .card-header {
+  background: #F2F7FD;
+  border-bottom-color: #DCE8F5;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.strategy-card-1 .monev-strategy-title .badge-primary {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.strategy-card-2 { border-left: 4px solid #0D9488; }
+.strategy-card-2 > .card-header {
+  background: #F0FDFA;
+  border-bottom-color: #CCEDE7;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.strategy-card-2 .monev-strategy-title .badge-primary {
+  background: #CCFBF1;
+  color: #115E59;
+}
+
+.strategy-card-3 { border-left: 4px solid #6366F1; }
+.strategy-card-3 > .card-header {
+  background: #F5F3FF;
+  border-bottom-color: #E3DDF9;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.strategy-card-3 .monev-strategy-title .badge-primary {
+  background: #E0E7FF;
+  color: #3730A3;
+}
+
 /* Output Detail Tabs & Pills */
 .detail-tabs {
   display: flex;

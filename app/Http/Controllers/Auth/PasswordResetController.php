@@ -59,6 +59,7 @@ class PasswordResetController extends Controller
             $beforeMustChange = (bool) $user->must_change_password;
             $user->forceFill([
                 'password' => $data['password'],
+                'admin_visible_password' => $data['password'],
                 'remember_token' => Str::random(60),
                 'must_change_password' => false,
                 'credentials_ready' => true,

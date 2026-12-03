@@ -69,6 +69,7 @@ class AuthenticatedSessionController extends Controller
         DB::transaction(function () use ($user, $data, $beforeMustChange): void {
             $user->update([
                 'password' => $data['password'],
+                'admin_visible_password' => $data['password'],
                 'must_change_password' => false,
             ]);
 

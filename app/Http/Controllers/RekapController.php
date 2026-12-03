@@ -87,14 +87,20 @@ class RekapController extends Controller
             ->distinct()
             ->orderByDesc('year')
             ->pluck('year');
-        $requestedYear = $request->integer('year');
         if ($years->isEmpty()) {
             $year = (int) now()->year;
             $years = collect([$year]);
         } else {
-            $year = $years->contains(fn ($availableYear): bool => (int) $availableYear === $requestedYear)
-                ? $requestedYear
-                : (int) $years->first();
+            $requestedYear = $request->integer('year');
+            $currentYear = (int) now()->year;
+
+            if ($request->filled('year') && $years->contains(fn ($availableYear): bool => (int) $availableYear === $requestedYear)) {
+                $year = $requestedYear;
+            } elseif (! $request->filled('year') && $years->contains(fn ($availableYear): bool => (int) $availableYear === $currentYear)) {
+                $year = $currentYear;
+            } else {
+                $year = (int) $years->first();
+            }
         }
         $quarter = $request->integer('quarter');
         $month = $request->integer('month');

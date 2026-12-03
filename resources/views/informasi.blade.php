@@ -6,26 +6,8 @@
 @section('content')
 <div class="page-header">
     <h1 class="page-title">Informasi dan Sumber Data</h1>
-    <p class="page-subtitle">Rujukan regulasi, berita dan pemberitahuan resmi, status periode pelaporan, serta ringkasan struktur master.</p>
+    <p class="page-subtitle">Rujukan regulasi, berita dan pemberitahuan resmi, serta ringkasan struktur master.</p>
 </div>
-
-<section class="card hero-banner" style="margin-bottom:18px">
-    <div class="card-body row spread">
-        <div>
-            <div class="hero-eyebrow">Status Periode Pelaporan Saat Ini</div>
-            @if($openPeriods->isNotEmpty())
-                <h2 style="margin:6px 0 4px;font-size:20px">Periode Terbuka: {{ $openPeriods->map(fn($p) => $p->name.' '.$p->year)->join(', ') }}</h2>
-                <p class="hero-sub">Operator K/L Penanggung Jawab dapat langsung menginput progres dan mengunggah bukti dukung untuk setiap Keluaran yang menjadi tanggung jawabnya.</p>
-            @else
-                <h2 style="margin:6px 0 4px;font-size:20px">Pelaporan Bulanan Siap Digunakan</h2>
-                <p class="hero-sub">Operator K/L Penanggung Jawab dapat langsung membuka menu Monitoring &amp; Evaluasi untuk memperbarui progres dan mengunggah bukti dukung.</p>
-            @endif
-        </div>
-        <div class="row" style="flex-shrink:0">
-            <a class="btn btn-sm hero-btn-primary" href="{{ route('monev') }}">Buka Monev</a>
-        </div>
-    </div>
-</section>
 
 <section class="card" id="berita-pemberitahuan" style="margin-bottom:18px">
     <div class="card-header row spread">
@@ -140,24 +122,4 @@
         </div>
     </section>
 </div>
-
-<section class="card">
-    <div class="card-header"><h2 class="section-title" style="margin:0" id="timeline-title">Lini Masa Periode Pelaporan</h2></div>
-    <div class="card-body table-wrap" role="region" tabindex="0" aria-labelledby="timeline-title">
-        <table class="data-table">
-            <thead><tr><th scope="col">Periode</th><th scope="col">Rentang Kalender</th><th scope="col">Status</th></tr></thead>
-            <tbody>
-            @forelse($allPeriods as $period)
-                <tr>
-                    <td><strong>{{ $period->name }} {{ $period->year }}</strong></td>
-                    <td class="tabular-nums">{{ $period->starts_at?->format('d/m/Y') ?? '—' }} – {{ $period->ends_at?->format('d/m/Y') ?? '—' }}</td>
-                    <td><span class="badge {{ $period->status === 'open' ? 'badge-success' : 'badge-neutral' }}">{{ $period->status === 'open' ? 'Dibuka' : 'Ditutup' }}</span></td>
-                </tr>
-            @empty
-                <tr><td colspan="3" class="muted">Belum ada periode pelaporan yang dibuat.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
-    </div>
-</section>
 @endsection

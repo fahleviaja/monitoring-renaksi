@@ -105,7 +105,16 @@ class MonitoringController extends Controller
 
         if (
             $search === ''
-            && ! in_array($status, ['completed', 'in-progress', 'zero', 'unreported'], true)
+            && ! in_array($status, [
+                'belum_disetujui',
+                'unreported',
+                'dalam_proses',
+                'in-progress',
+                'terlaksana',
+                'completed',
+                'tidak_terlaksana',
+                'zero',
+            ], true)
             && ! $strategyId
             && ($responsibleInstitutionId === null || $responsibleInstitutionId === '')
             && ($relatedInstitutionId === null || $relatedInstitutionId === '')
@@ -114,7 +123,6 @@ class MonitoringController extends Controller
         }
 
         return $outputs->filter(function ($output) use ($search, $status, $strategyId, $responsibleInstitutionId, $relatedInstitutionId): bool {
-            $progress = $output->current_progress;
             $text = implode(' ', [
                 $output->name,
                 $output->activity->official_code,
@@ -125,11 +133,12 @@ class MonitoringController extends Controller
                 $output->institutions->pluck('name')->implode(' '),
             ]);
             $matchesSearch = $search === '' || str_contains(mb_strtolower($text), $search);
+            $currentReport = $output->current_report;
             $matchesStatus = match ($status) {
-                'completed' => $progress === 100,
-                'in-progress' => $progress !== null && $progress > 0 && $progress < 100,
-                'zero' => $progress === 0,
-                'unreported' => $progress === null,
+                'belum_disetujui', 'unreported' => $currentReport === null,
+                'dalam_proses', 'in-progress' => $currentReport?->execution_status === 'Dalam Proses',
+                'terlaksana', 'completed' => $currentReport?->execution_status === 'Terlaksana',
+                'tidak_terlaksana', 'zero' => in_array($currentReport?->execution_status, ['Tidak Terlaksana', 'Belum Terlaksana'], true),
                 default => true,
             };
             $matchesStrategy = ! $strategyId || (string) $output->activity->program->strategy_id === (string) $strategyId;

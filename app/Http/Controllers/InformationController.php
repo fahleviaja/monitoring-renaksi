@@ -8,7 +8,6 @@ use App\Models\AuditEvent;
 use App\Models\Institution;
 use App\Models\Output;
 use App\Models\Program;
-use App\Models\ReportingPeriod;
 use App\Models\Strategy;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
@@ -24,18 +23,6 @@ class InformationController extends Controller
 {
     public function __invoke(): View
     {
-        $openPeriods = ReportingPeriod::query()
-            ->where('status', 'open')
-            ->orderByDesc('year')
-            ->orderByDesc('month')
-            ->get();
-
-        $allPeriods = ReportingPeriod::query()
-            ->orderByDesc('year')
-            ->orderByDesc('month')
-            ->limit(12)
-            ->get();
-
         $masterSummary = [
             'strategies' => Strategy::query()->count(),
             'programs' => Program::query()->count(),
@@ -52,7 +39,7 @@ class InformationController extends Controller
 
         $hasPerpresPdf = is_file(base_path('bahan/perpres-41-2026.pdf'));
 
-        return view('informasi', compact('openPeriods', 'allPeriods', 'masterSummary', 'announcements', 'hasPerpresPdf'));
+        return view('informasi', compact('masterSummary', 'announcements', 'hasPerpresPdf'));
     }
 
     public function downloadPerpres(): BinaryFileResponse

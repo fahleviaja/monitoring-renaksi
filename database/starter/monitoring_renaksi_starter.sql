@@ -403,7 +403,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (9, '2026_11_26_000003_add_multi_pj_contributions', 3),
 (10, '2026_11_30_000001_standardize_operator_emails_and_add_output_discussions', 4),
 (11, '2026_11_30_000002_add_description_to_supporting_evidence_table', 5),
-(12, '2026_12_01_000001_create_announcements_table', 6);
+(12, '2026_12_01_000001_create_announcements_table', 6),
+(13, '2026_12_03_000001_add_admin_visible_password_to_users_table', 7);
 
 -- --------------------------------------------------------
 
@@ -2226,7 +2227,43 @@ INSERT INTO `reporting_periods` (`id`, `name`, `year`, `starts_at`, `ends_at`, `
 (9, 'September', 2026, '2026-09-01', '2026-09-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 9),
 (10, 'Oktober', 2026, '2026-10-01', '2026-10-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 10),
 (11, 'November', 2026, '2026-11-01', '2026-11-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 11),
-(12, 'Desember', 2026, '2026-12-01', '2026-12-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 12);
+(12, 'Desember', 2026, '2026-12-01', '2026-12-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 12),
+(13, 'Januari', 2027, '2027-01-01', '2027-01-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 1),
+(14, 'Februari', 2027, '2027-02-01', '2027-02-28', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 2),
+(15, 'Maret', 2027, '2027-03-01', '2027-03-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 3),
+(16, 'April', 2027, '2027-04-01', '2027-04-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 4),
+(17, 'Mei', 2027, '2027-05-01', '2027-05-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 5),
+(18, 'Juni', 2027, '2027-06-01', '2027-06-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 6),
+(19, 'Juli', 2027, '2027-07-01', '2027-07-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 7),
+(20, 'Agustus', 2027, '2027-08-01', '2027-08-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 8),
+(21, 'September', 2027, '2027-09-01', '2027-09-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 9),
+(22, 'Oktober', 2027, '2027-10-01', '2027-10-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 10),
+(23, 'November', 2027, '2027-11-01', '2027-11-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 11),
+(24, 'Desember', 2027, '2027-12-01', '2027-12-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 12),
+(25, 'Januari', 2028, '2028-01-01', '2028-01-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 1),
+(26, 'Februari', 2028, '2028-02-01', '2028-02-29', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 2),
+(27, 'Maret', 2028, '2028-03-01', '2028-03-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 3),
+(28, 'April', 2028, '2028-04-01', '2028-04-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 4),
+(29, 'Mei', 2028, '2028-05-01', '2028-05-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 5),
+(30, 'Juni', 2028, '2028-06-01', '2028-06-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 6),
+(31, 'Juli', 2028, '2028-07-01', '2028-07-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 7),
+(32, 'Agustus', 2028, '2028-08-01', '2028-08-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 8),
+(33, 'September', 2028, '2028-09-01', '2028-09-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 9),
+(34, 'Oktober', 2028, '2028-10-01', '2028-10-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 10),
+(35, 'November', 2028, '2028-11-01', '2028-11-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 11),
+(36, 'Desember', 2028, '2028-12-01', '2028-12-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 12),
+(37, 'Januari', 2029, '2029-01-01', '2029-01-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 1),
+(38, 'Februari', 2029, '2029-02-01', '2029-02-28', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 2),
+(39, 'Maret', 2029, '2029-03-01', '2029-03-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 3),
+(40, 'April', 2029, '2029-04-01', '2029-04-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 4),
+(41, 'Mei', 2029, '2029-05-01', '2029-05-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 5),
+(42, 'Juni', 2029, '2029-06-01', '2029-06-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 6),
+(43, 'Juli', 2029, '2029-07-01', '2029-07-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 7),
+(44, 'Agustus', 2029, '2029-08-01', '2029-08-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 8),
+(45, 'September', 2029, '2029-09-01', '2029-09-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 9),
+(46, 'Oktober', 2029, '2029-10-01', '2029-10-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 10),
+(47, 'November', 2029, '2029-11-01', '2029-11-30', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 11),
+(48, 'Desember', 2029, '2029-12-01', '2029-12-31', 'open', 1, '2026-12-01 00:00:00', '2026-12-01 00:00:00', 12);
 
 
 -- --------------------------------------------------------
@@ -2330,6 +2367,7 @@ CREATE TABLE `users` (
   `email` varchar(255) NOT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
   `password` varchar(255) NOT NULL,
+  `admin_visible_password` text DEFAULT NULL,
   `role` varchar(255) NOT NULL DEFAULT 'operator',
   `institution_id` bigint(20) UNSIGNED DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
@@ -2345,7 +2383,7 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `role`, `institution_id`, `is_active`, `remember_token`, `created_at`, `updated_at`, `credentials_ready`, `must_change_password`, `initial_credentials_issued`) VALUES
+INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `admin_visible_password`, `role`, `institution_id`, `is_active`, `remember_token`, `created_at`, `updated_at`, `credentials_ready`, `must_change_password`, `initial_credentials_issued`) VALUES
 (1, 'Kemenko Ekon', 'admin@kemenko.go.id', NULL, 'y$nsxAPDPjS7DoAHbcyGu21OPB4UEVTjjqtnMWHOxUo3aRNUFWytlQO', 'admin', 80, 1, 'qYwTkmDOW2xDLEV3Tzuf9DFrwDohTJczoIsI5itR0NcUkRKYjIgKGJwX0BTk', '2026-11-25 07:58:08', '2026-11-25 07:58:08', 1, 0, 0),
 (11, 'Operator Kementerian Pekerjaan Umum', 'operator@pu.go.id', NULL, 'y$nsxAPDPjS7DoAHbcyGu21OPB4UEVTjjqtnMWHOxUo3aRNUFWytlQO', 'operator', 1, 1, NULL, '2026-11-26 02:28:35', '2026-11-30 02:41:40', 1, 1, 1),
 (12, 'Operator Kementerian Keuangan', 'operator@kemenkeu.go.id', NULL, 'y$nsxAPDPjS7DoAHbcyGu21OPB4UEVTjjqtnMWHOxUo3aRNUFWytlQO', 'operator', 2, 1, NULL, '2026-11-26 02:28:36', '2026-11-30 02:41:40', 1, 1, 1),
@@ -2616,7 +2654,7 @@ ALTER TABLE `jobs`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `official_output_progress`
@@ -2676,7 +2714,7 @@ ALTER TABLE `progress_report_submissions`
 -- AUTO_INCREMENT for table `reporting_periods`
 --
 ALTER TABLE `reporting_periods`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=49;
 
 --
 -- AUTO_INCREMENT for table `strategies`

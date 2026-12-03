@@ -68,15 +68,20 @@ class DashboardController extends Controller
         $availableYears = ReportingPeriod::query()
             ->whereNotNull('month')
             ->distinct()
-            ->orderByDesc('year')
+            ->orderBy('year')
             ->pluck('year');
         if ($availableYears->isEmpty()) {
             $availableYears = collect([(int) now()->year]);
         }
-        $requestedYear = $request->integer('year');
-        $selectedYear = $availableYears->contains(fn ($y) => (int) $y === $requestedYear)
-            ? $requestedYear
-            : (int) $availableYears->first();
+        $currentYear = (int) now()->year;
+        $requestedYear = $request->filled('year') ? $request->integer('year') : null;
+        if ($requestedYear !== null && $availableYears->contains(fn ($y) => (int) $y === $requestedYear)) {
+            $selectedYear = $requestedYear;
+        } elseif ($availableYears->contains(fn ($y) => (int) $y === $currentYear)) {
+            $selectedYear = $currentYear;
+        } else {
+            $selectedYear = (int) $availableYears->first();
+        }
 
         $totalOutputs = $outputs->count();
         $periodsInYear = ReportingPeriod::query()

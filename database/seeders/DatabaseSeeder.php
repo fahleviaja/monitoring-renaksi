@@ -36,11 +36,8 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // Seed 12 open monthly reporting periods for the starter year so K/L operators can report immediately.
-        app(ReportingPeriodProvisioner::class)->ensureYearOpen(
-            (int) env('RENASKI_STARTER_YEAR', 2026),
-            $admin?->id,
-        );
+        // Seed 12 open monthly reporting periods for each plan year (2026–2029) so K/L operators can report immediately.
+        app(ReportingPeriodProvisioner::class)->ensurePlanYearsOpen($admin?->id);
 
         // Provision one active operator account for each of the 20 responsible K/L institutions.
         app(ResponsibleInstitutionAccountProvisioner::class)->sync($admin);
@@ -54,6 +51,7 @@ class DatabaseSeeder extends Seeder
                 ->each(function (User $operator) use ($operatorStarterPassword): void {
                     $operator->forceFill([
                         'password' => $operatorStarterPassword,
+                        'admin_visible_password' => $operatorStarterPassword,
                         'credentials_ready' => true,
                         'initial_credentials_issued' => true,
                         'must_change_password' => true,

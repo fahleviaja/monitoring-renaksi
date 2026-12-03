@@ -10,7 +10,7 @@
     <p class="page-subtitle">Hierarki resmi: Strategi → Sub Strategi (jika tercantum) → Program → Sasaran Program → Kegiatan → Keluaran.</p>
 </div>
 
-<section class="card" style="margin-bottom:18px">
+<section class="card monev-filter-card" style="margin-bottom:18px">
     <div class="card-header row spread">
         <div>
             <h2 class="section-title" style="margin:0">Pencarian &amp; Filter Data Master Perpres</h2>
@@ -50,10 +50,10 @@
                         <label class="form-label" for="monev-status">Status Progres</label>
                         <select class="form-control" id="monev-status" name="status">
                             <option value="">Semua status</option>
-                            <option value="completed" @selected(request('status') === 'completed')>Progres 100%</option>
-                            <option value="in-progress" @selected(request('status') === 'in-progress')>Progres 1–99%</option>
-                            <option value="zero" @selected(request('status') === 'zero')>Progres 0%</option>
-                            <option value="unreported" @selected(request('status') === 'unreported')>Belum ada laporan disetujui</option>
+                            <option value="belum_disetujui" @selected(request('status') === 'belum_disetujui')>Belum Disetujui</option>
+                            <option value="dalam_proses" @selected(request('status') === 'dalam_proses')>Dalam Proses</option>
+                            <option value="terlaksana" @selected(request('status') === 'terlaksana')>Terlaksana</option>
+                            <option value="tidak_terlaksana" @selected(request('status') === 'tidak_terlaksana')>Tidak Terlaksana</option>
                         </select>
                     </div>
                 </div>
@@ -79,7 +79,7 @@
 @forelse($tree as $strategyNode)
     @php($strategy = $strategyNode['strategy'])
     @php($strategyOutputCount = collect($strategyNode['programs'])->sum(fn($p) => collect($p['targets'])->sum(fn($t) => collect($t['activities'])->sum(fn($a) => count($a['outputs'])))))
-    <section class="card">
+    <section class="card strategy-card-{{ $strategy->official_number }}">
         <div class="card-header">
             <div class="monev-strategy-head">
                 <div class="monev-strategy-title"><span class="badge badge-primary" style="flex-shrink:0">Strategi {{ $strategy->official_number }}</span><strong style="font-size:15px">{{ $strategy->name }}</strong></div>

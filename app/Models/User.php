@@ -28,6 +28,7 @@ class User extends Authenticatable
         'credentials_ready',
         'must_change_password',
         'initial_credentials_issued',
+        'admin_visible_password',
     ];
 
     /**
@@ -38,6 +39,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'admin_visible_password',
     ];
 
     /**
@@ -54,6 +56,7 @@ class User extends Authenticatable
             'credentials_ready' => 'boolean',
             'must_change_password' => 'boolean',
             'initial_credentials_issued' => 'boolean',
+            'admin_visible_password' => 'encrypted',
         ];
     }
 

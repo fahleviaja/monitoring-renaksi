@@ -192,7 +192,9 @@ class SystemEnhancementsTest extends TestCase
 
         $this->get(route('informasi'))
             ->assertOk()
-            ->assertSee('Periode Terbuka');
+            ->assertSee('Informasi dan Sumber Data')
+            ->assertDontSee('Lini Masa Periode Pelaporan')
+            ->assertDontSee('Status Periode Pelaporan Saat Ini');
     }
 
     public function test_viewer_role_has_read_only_access_across_outputs_and_cannot_mutate(): void
@@ -510,24 +512,99 @@ class SystemEnhancementsTest extends TestCase
         ]);
         $institution = Institution::create(['name' => 'Badan Nasional Penanggulangan Bencana']);
         $output->institutions()->attach($institution->id, ['role' => 'responsible']);
-        $this->makeOperator($institution, 'bnpb');
+        $operatorReady = $this->makeOperator($institution, 'bnpb');
+        $operatorReady->forceFill([
+            'password' => 'OldOperatorPass2026',
+            'admin_visible_password' => 'OldOperatorPass2026',
+        ])->save();
+
+        $this->actingAs($operatorReady)->post(route('password.change.update'), [
+            'current_password' => 'OldOperatorPass2026',
+            'password' => 'NewOperatorPass2026',
+            'password_confirmation' => 'NewOperatorPass2026',
+        ])->assertRedirect(route('dashboard'));
 
         $this->actingAs($admin)
             ->get(route('admin.users'))
             ->assertOk()
-            ->assertSee('Password sudah ditetapkan')
+            ->assertSee('NewOperatorPass2026')
+            ->assertDontSee('Sinkronkan akun PJ')
+            ->assertDontSee('Buat Akun')
             ->assertDontSee('Nonaktifkan')
             ->assertDontSee('Periode Pelaporan');
+    }
+
+    public function test_monev_displays_strategy_colors_and_new_status_filters(): void
+    {
+        $admin = $this->makeAdmin();
+        $period = $this->makePeriod($admin, 1, 2026);
+        [$outDone, $instDone] = $this->makeOutputWithInstitution('Keluaran Selesai Filter');
+        [$outProc, $instProc] = $this->makeOutputWithInstitution('Keluaran Proses Filter');
+        [$outFail, $instFail] = $this->makeOutputWithInstitution('Keluaran Tidak Terlaksana Filter');
+        [$outNone, $instNone] = $this->makeOutputWithInstitution('Keluaran Belum Disetujui Filter');
+
+        OfficialOutputProgress::create([
+            'output_id' => $outDone->id,
+            'reporting_period_id' => $period->id,
+            'progress_percentage' => 100,
+            'execution_status' => 'Terlaksana',
+            'decision_note' => 'Selesai',
+            'decided_by' => $admin->id,
+            'decided_at' => now(),
+        ]);
+        OfficialOutputProgress::create([
+            'output_id' => $outProc->id,
+            'reporting_period_id' => $period->id,
+            'progress_percentage' => 50,
+            'execution_status' => 'Dalam Proses',
+            'decision_note' => 'Berjalan',
+            'decided_by' => $admin->id,
+            'decided_at' => now(),
+        ]);
+        OfficialOutputProgress::create([
+            'output_id' => $outFail->id,
+            'reporting_period_id' => $period->id,
+            'progress_percentage' => 0,
+            'execution_status' => 'Tidak Terlaksana',
+            'decision_note' => 'Batal',
+            'decided_by' => $admin->id,
+            'decided_at' => now(),
+        ]);
+
+        $this->actingAs($admin)->get(route('monev'))
+            ->assertOk()
+            ->assertSee('strategy-card-1')
+            ->assertSee('Belum Disetujui')
+            ->assertSee('Dalam Proses')
+            ->assertSee('Terlaksana')
+            ->assertSee('Tidak Terlaksana');
+
+        $this->get(route('monev', ['status' => 'terlaksana']))
+            ->assertOk()
+            ->assertSee('<td>Keluaran Selesai Filter</td>', false)
+            ->assertDontSee('<td>Keluaran Proses Filter</td>', false)
+            ->assertDontSee('<td>Keluaran Belum Disetujui Filter</td>', false);
+
+        $this->get(route('monev', ['status' => 'belum_disetujui']))
+            ->assertOk()
+            ->assertSee('<td>Keluaran Belum Disetujui Filter</td>', false)
+            ->assertDontSee('<td>Keluaran Selesai Filter</td>', false);
+
+        $this->get(route('monev', ['status' => 'tidak_terlaksana']))
+            ->assertOk()
+            ->assertSee('<td>Keluaran Tidak Terlaksana Filter</td>', false)
+            ->assertDontSee('<td>Keluaran Selesai Filter</td>', false);
     }
 
     public function test_database_seeder_provisions_starter_periods_and_twenty_ready_operator_accounts(): void
     {
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
 
-        $this->assertSame(12, ReportingPeriod::query()->where('year', 2026)->where('status', 'open')->count());
+        $this->assertSame(48, ReportingPeriod::query()->whereIn('year', [2026, 2027, 2028, 2029])->where('status', 'open')->count());
         $this->assertSame(1, User::query()->where('role', 'admin')->count());
         $this->assertSame(20, User::query()->where('role', 'operator')->where('is_active', true)->count());
         $this->assertSame(20, User::query()->where('role', 'operator')->where('credentials_ready', true)->where('initial_credentials_issued', true)->count());
+        $this->assertSame(20, User::query()->where('role', 'operator')->whereNotNull('admin_visible_password')->count());
     }
 
     private function extractXlsxSharedStrings(string $binary): string

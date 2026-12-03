@@ -171,6 +171,7 @@ class UserManagementController extends Controller
             $before = ['must_change_password' => $user->must_change_password];
             $user->forceFill([
                 'password' => $data['password'],
+                'admin_visible_password' => $data['password'],
                 'remember_token' => Str::random(60),
                 'must_change_password' => true,
                 'credentials_ready' => true,

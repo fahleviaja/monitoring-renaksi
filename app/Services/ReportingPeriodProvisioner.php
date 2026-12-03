@@ -25,6 +25,13 @@ class ReportingPeriodProvisioner
     ];
 
     /**
+     * Reporting plan years that should be provisioned together.
+     *
+     * @var list<int>
+     */
+    public const PLAN_YEARS = [2026, 2027, 2028, 2029];
+
+    /**
      * Ensure all 12 monthly reporting periods exist and are open for the given year.
      *
      * @return Collection<int, ReportingPeriod>
@@ -59,12 +66,22 @@ class ReportingPeriodProvisioner
     }
 
     /**
-     * Auto-provision open monthly periods for the current year if none exist yet.
+     * Ensure every reporting plan year has 12 open monthly periods.
+     */
+    public function ensurePlanYearsOpen(?int $createdBy = null): void
+    {
+        foreach (self::PLAN_YEARS as $year) {
+            $this->ensureYearOpen($year, $createdBy);
+        }
+    }
+
+    /**
+     * Auto-provision open monthly periods for all plan years if none exist yet.
      */
     public function ensureAnyMonthlyPeriodExists(?int $createdBy = null): void
     {
         if (ReportingPeriod::query()->whereNotNull('month')->doesntExist()) {
-            $this->ensureYearOpen((int) now()->year, $createdBy);
+            $this->ensurePlanYearsOpen($createdBy);
         }
     }
 }
